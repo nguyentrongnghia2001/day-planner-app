@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Day Planner - UI Switcher</title>
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Geist Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            background: '#050505',
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/geist@1.0.0/dist/fonts/geist-sans/style.css">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <style>
+    body {
+      background-color: #050505;
+      color: #e2e8f0;
+      overflow: hidden;
+      margin: 0;
+      padding: 0;
+    }
+    
+    /* Film Grain Noise Overlay */
+    .noise-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.035'/%3E%3C/svg%3E");
+    }
+
+    #app-frame {
+      width: 100vw;
+      height: 100dvh;
+      border: none;
+      transition: opacity 0.8s cubic-bezier(0.32, 0.72, 0, 1), transform 0.8s cubic-bezier(0.32, 0.72, 0, 1);
+      background: #050505;
+      transform-origin: center;
+    }
+
+    /* Subtle depth effect when dock opens */
+    body.dock-open #app-frame {
+      transform: scale(0.97) translateY(-8px);
+      opacity: 0.4;
+      border-radius: 2rem;
+      box-shadow: 0 40px 100px rgba(0,0,0,0.8);
+      pointer-events: none;
+    }
+
+    /* Cinematic Loader */
+    #loader {
+      position: fixed;
+      inset: 0;
+      background: #050505;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.8s cubic-bezier(0.32, 0.72, 0, 1), visibility 0.8s;
+    }
+    #loader.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+    
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 1.5px solid rgba(255, 255, 255, 0.05);
+      border-top-color: rgba(255, 255, 255, 0.8);
+      border-radius: 50%;
+      animation: spin 1s cubic-bezier(0.32, 0.72, 0, 1) infinite;
+    }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+
+    /* The "Double-Bezel" Dock Outer */
+    .dock-outer {
+      position: fixed;
+      z-index: 100;
+      background: rgba(12, 12, 14, 0.65);
+      backdrop-filter: blur(32px);
+      -webkit-backdrop-filter: blur(32px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 2rem;
+      padding: 0.375rem; /* ~6px */
+      box-shadow: 0 40px 80px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.1);
+      
+      /* Limit transition to prevent drag lag */
+      transition: width 0.8s cubic-bezier(0.32, 0.72, 0, 1);
+      
+      display: flex;
+      align-items: center;
+      width: 60px; /* Closed dimension */
+      height: 60px;
+      overflow: hidden;
+      
+      /* Position via JS center anchor */
+      transform: translate(-50%, -50%);
+      left: 50%;
+      top: calc(100dvh - 62px);
+      cursor: grab;
+      touch-action: none; /* Prevent scroll on touch devices during drag */
+    }
+    
+    .dock-outer:active {
+      cursor: grabbing;
+    }
+
+    .dock-outer.expanded {
+      /* Width is dynamically managed by JS for fluid content-based sizing */
+      max-width: calc(100vw - 32px); /* Prevent overflow on small screens */
+    }
+
+    /* The Inner Core */
+    .dock-inner {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      border-radius: calc(2rem - 0.375rem);
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.1);
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      position: relative;
+    }
+
+    /* The Fluid Hamburger Toggle */
+    .dock-toggle {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: transparent;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255,255,255,0.8);
+      transition: all 0.6s cubic-bezier(0.32, 0.72, 0, 1);
+      z-index: 10;
+      position: absolute;
+      left: 1px;
+      outline: none;
+    }
+    .dock-toggle:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .dock-outer.expanded .dock-toggle {
+      background: rgba(255, 255, 255, 0.04);
+      transform: rotate(90deg);
+    }
+
+    /* Morphing Lines */
+    .hamburger-box {
+      width: 18px;
+      height: 12px;
+      position: relative;
+    }
+    .hamburger-line {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 1.5px;
+      background: currentColor;
+      border-radius: 2px;
+      transition: transform 0.6s cubic-bezier(0.32, 0.72, 0, 1), top 0.6s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.4s;
+    }
+    .hamburger-line:nth-child(1) { top: 0; }
+    .hamburger-line:nth-child(2) { top: 5px; }
+    .hamburger-line:nth-child(3) { top: 10px; }
+
+    .dock-outer.expanded .hamburger-line:nth-child(1) {
+      top: 5px; transform: rotate(45deg);
+    }
+    .dock-outer.expanded .hamburger-line:nth-child(2) {
+      opacity: 0; transform: translateX(8px);
+    }
+    .dock-outer.expanded .hamburger-line:nth-child(3) {
+      top: 5px; transform: rotate(-45deg);
+    }
+
+    /* Dock Buttons Container */
+    .dock-items {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      position: absolute;
+      left: 50px; /* Clear the toggle button */
+      opacity: 0;
+      transform: translateX(20px) scale(0.98);
+      transition: all 0.7s cubic-bezier(0.32, 0.72, 0, 1);
+      pointer-events: none;
+      white-space: nowrap;
+      padding: 0 8px; /* Inner spacing on both ends */
+    }
+    .dock-outer.expanded .dock-items {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+      pointer-events: auto;
+      transition-delay: 0.05s;
+    }
+
+    /* EXPAND LEFT SPECIFIC STYLES */
+    .dock-outer.expand-left .dock-toggle {
+      left: auto;
+      right: 1px;
+    }
+    .dock-outer.expand-left .dock-items {
+      left: auto;
+      right: 50px;
+      transform: translateX(-20px) scale(0.98);
+    }
+    .dock-outer.expanded.expand-left .dock-items {
+      transform: translateX(0) scale(1);
+    }
+
+    /* Individual Button */
+    .dock-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 9999px;
+      color: rgba(255, 255, 255, 0.4);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      transition: all 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      outline: none;
+      flex-shrink: 0; /* Prevent squishing during animation */
+    }
+    .dock-btn:hover {
+      color: rgba(255, 255, 255, 0.9);
+    }
+    .dock-btn:active {
+      transform: scale(0.96);
+    }
+    .dock-btn.active {
+      color: #050505;
+      font-weight: 600;
+    }
+
+    /* The background highlight pill */
+    .dock-highlight {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      height: 36px;
+      margin-top: -18px;
+      background: #ffffff;
+      border-radius: 9999px;
+      z-index: -1;
+      transition: all 0.7s cubic-bezier(0.32, 0.72, 0, 1);
+      box-shadow: 0 4px 16px rgba(255,255,255,0.25);
+      opacity: 0;
+    }
+    .dock-outer.expanded .dock-highlight {
+      opacity: 1;
+      transition-delay: 0.1s;
+    }
+    
+    /* Elegant Phosphor Icons */
+    .icon {
+      font-size: 16px;
+    }
+
+  </style>
+</head>
+<body class="antialiased selection:bg-white/20">
+
+  <!-- Grain -->
+  <div class="noise-overlay"></div>
+
+  <!-- Loading State -->
+  <div id="loader">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- Frame content -->
+  <iframe id="app-frame" src="index.html" title="UI Variation"></iframe>
+
+  <!-- Expandable Double-Bezel Dock -->
+  <div class="dock-outer" id="dockOuter">
+    <div class="dock-inner">
+      
+      <!-- Fluid Toggle Island -->
+      <button class="dock-toggle" id="dockToggle" aria-label="Toggle Navigation">
+        <div class="hamburger-box">
+          <div class="hamburger-line"></div>
+          <div class="hamburger-line"></div>
+          <div class="hamburger-line"></div>
+        </div>
+      </button>
+
+      <!-- Nav Items -->
+      <div class="dock-items">
+        <div id="dockHighlight" class="dock-highlight"></div>
+        
+        <button class="dock-btn active" data-src="index.html">
+          <i class="ph-light ph-circles-four icon"></i>
+          <span>Flux</span>
+        </button>
+        <button class="dock-btn" data-src="index2.html">
+          <i class="ph-light ph-squares-four icon"></i>
+          <span>Clean</span>
+        </button>
+        <button class="dock-btn" data-src="index3.html">
+          <i class="ph-light ph-sparkle icon"></i>
+          <span>Vanguard</span>
+        </button>
+        <button class="dock-btn" data-src="index4.html">
+          <i class="ph-light ph-cube icon"></i>
+          <span>Minimal</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    const iframe = document.getElementById('app-frame');
+    const loader = document.getElementById('loader');
+    const dockOuter = document.getElementById('dockOuter');
+    const dockToggle = document.getElementById('dockToggle');
+    const buttons = document.querySelectorAll('.dock-btn');
+    const highlight = document.getElementById('dockHighlight');
+
+    let currentLeft = parseFloat(dockOuter.style.left) || window.innerWidth / 2;
+    let currentTop = parseFloat(dockOuter.style.top) || window.innerHeight - 62;
+
+    const dockItems = document.querySelector('.dock-items');
+
+    function getExpandedWidth() {
+      if (!dockItems) return 510;
+      // 50px left offset + scrollWidth + 15px right padding + 12px outer bezel padding
+      const contentWidth = 50 + dockItems.scrollWidth + 15 + 12;
+      return Math.min(contentWidth, window.innerWidth - 32);
+    }
+
+    // Drag Logic
+    let isDragging = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let initialLeft = 0;
+    let initialTop = 0;
+
+    function onPointerDown(e) {
+      if (e.button && e.button !== 0) return; // Only left click
+      if (e.target.closest('.dock-btn')) return; // Let buttons handle their clicks
+      
+      isDragging = false;
+      iframe.style.pointerEvents = 'none'; // Prevent iframe from stealing events
+      
+      const rect = dockOuter.getBoundingClientRect();
+      initialLeft = rect.left + rect.width / 2;
+      initialTop = rect.top + rect.height / 2;
+      
+      dragStartX = e.clientX || (e.touches ? e.touches[0].clientX : 0);
+      dragStartY = e.clientY || (e.touches ? e.touches[0].clientY : 0);
+
+      // Disable left/top transitions to map exactly to mouse
+      dockOuter.style.transition = 'width 0.8s cubic-bezier(0.32, 0.72, 0, 1)';
+
+      document.addEventListener('mousemove', onPointerMove, { passive: false });
+      document.addEventListener('touchmove', onPointerMove, { passive: false });
+      document.addEventListener('mouseup', onPointerUp);
+      document.addEventListener('touchend', onPointerUp);
+    }
+
+    function onPointerMove(e) {
+      const clientX = e.clientX || (e.touches ? e.touches[0].clientX : 0);
+      const clientY = e.clientY || (e.touches ? e.touches[0].clientY : 0);
+
+      const dx = clientX - dragStartX;
+      const dy = clientY - dragStartY;
+
+      if (!isDragging && (Math.abs(dx) > 3 || Math.abs(dy) > 3)) {
+        isDragging = true;
+      }
+
+      if (isDragging) {
+        e.preventDefault(); 
+        
+        let newLeft = initialLeft + dx;
+        let newTop = initialTop + dy;
+
+        const w2 = dockOuter.offsetWidth / 2;
+        const h2 = dockOuter.offsetHeight / 2;
+        const margin = 16;
+        
+        const minLeft = w2 + margin;
+        const maxLeft = window.innerWidth - w2 - margin;
+        const minTop = h2 + margin;
+        const maxTop = window.innerHeight - h2 - margin;
+
+        newLeft = Math.max(minLeft, Math.min(Math.max(minLeft, maxLeft), newLeft));
+        newTop = Math.max(minTop, Math.min(Math.max(minTop, maxTop), newTop));
+
+        dockOuter.style.left = `${newLeft}px`;
+        dockOuter.style.top = `${newTop}px`;
+        
+        currentLeft = newLeft;
+        currentTop = newTop;
+      }
+    }
+
+    function onPointerUp() {
+      iframe.style.pointerEvents = 'auto'; // Restore iframe events
+      
+      document.removeEventListener('mousemove', onPointerMove);
+      document.removeEventListener('touchmove', onPointerMove);
+      document.removeEventListener('mouseup', onPointerUp);
+      document.removeEventListener('touchend', onPointerUp);
+      
+      setTimeout(() => { isDragging = false; }, 0);
+    }
+
+    dockOuter.addEventListener('mousedown', onPointerDown);
+    dockOuter.addEventListener('touchstart', onPointerDown, { passive: false });
+
+    // Dynamic Highlight Logic
+    function updateHighlight(activeBtn) {
+      if (!activeBtn) return;
+      
+      // offsetWidth/offsetLeft are immune to CSS transforms (scale/translate)
+      // This ensures the highlight is perfectly sized and positioned even during the open animation.
+      highlight.style.width = `${activeBtn.offsetWidth}px`;
+      highlight.style.transform = `translateX(${activeBtn.offsetLeft}px)`;
+    }
+
+    // Toggle interaction with Contextual Expansion
+    dockToggle.addEventListener('click', (e) => {
+      if (isDragging) return;
+      
+      const isExpanded = dockOuter.classList.contains('expanded');
+      const targetWidth = getExpandedWidth();
+      const expandOffset = (targetWidth - 60) / 2;
+
+      if (isExpanded) {
+        // CLOSE DOCK
+        dockOuter.classList.remove('expanded');
+        dockOuter.style.width = ''; // Reset inline width
+        document.body.classList.remove('dock-open');
+        
+        const currentRect = dockOuter.getBoundingClientRect();
+        let targetLeft;
+        
+        if (dockOuter.classList.contains('expand-left')) {
+          targetLeft = currentRect.right - 30; // Anchor right edge
+        } else {
+          targetLeft = currentRect.left + 30; // Anchor left edge
+        }
+
+        const minLeft = 30 + 16;
+        const maxLeft = window.innerWidth - 30 - 16;
+        targetLeft = Math.max(minLeft, Math.min(Math.max(minLeft, maxLeft), targetLeft));
+
+        dockOuter.style.transition = 'left 0.8s cubic-bezier(0.32, 0.72, 0, 1), width 0.8s cubic-bezier(0.32, 0.72, 0, 1)';
+        dockOuter.style.left = `${targetLeft}px`;
+        currentLeft = targetLeft;
+
+        setTimeout(() => {
+          if (!dockOuter.classList.contains('expanded')) {
+            dockOuter.classList.remove('expand-left', 'expand-right');
+          }
+        }, 800);
+
+      } else {
+        // OPEN DOCK
+        document.body.classList.add('dock-open');
+        const isRightSide = currentLeft > window.innerWidth / 2;
+        let targetLeft = currentLeft;
+
+        if (isRightSide) {
+          dockOuter.classList.add('expand-left');
+          targetLeft = currentLeft - expandOffset;
+        } else {
+          dockOuter.classList.add('expand-right');
+          targetLeft = currentLeft + expandOffset;
+        }
+
+        const targetW2 = targetWidth / 2;
+        const margin = 16;
+        const minLeft = targetW2 + margin;
+        const maxLeft = window.innerWidth - targetW2 - margin;
+        targetLeft = Math.max(minLeft, Math.min(Math.max(minLeft, maxLeft), targetLeft));
+
+        void dockOuter.offsetWidth; // Force reflow to prepare internal flex layout
+
+        dockOuter.style.transition = 'left 0.8s cubic-bezier(0.32, 0.72, 0, 1), width 0.8s cubic-bezier(0.32, 0.72, 0, 1)';
+        dockOuter.style.left = `${targetLeft}px`;
+        dockOuter.style.width = `${targetWidth}px`; // Set inline width
+        dockOuter.classList.add('expanded');
+        currentLeft = targetLeft;
+
+        setTimeout(() => {
+          updateHighlight(document.querySelector('.dock-btn.active'));
+        }, 50);
+      }
+    });
+
+    // Handle Resize boundaries
+    window.addEventListener('resize', () => {
+      if (dockOuter.classList.contains('expanded')) {
+        updateHighlight(document.querySelector('.dock-btn.active'));
+      }
+      
+      const isExpanded = dockOuter.classList.contains('expanded');
+      const currentWidth = isExpanded ? getExpandedWidth() : 60;
+      const w2 = currentWidth / 2;
+      const h2 = 30;
+      const margin = 16;
+      
+      const minLeft = w2 + margin;
+      const maxLeft = window.innerWidth - w2 - margin;
+      const minTop = h2 + margin;
+      const maxTop = window.innerHeight - h2 - margin;
+
+      currentLeft = Math.max(minLeft, Math.min(Math.max(minLeft, maxLeft), currentLeft));
+      currentTop = Math.max(minTop, Math.min(Math.max(minTop, maxTop), currentTop));
+
+      if (isExpanded) {
+        dockOuter.style.width = `${currentWidth}px`;
+      }
+
+      dockOuter.style.transition = 'left 0.8s cubic-bezier(0.32, 0.72, 0, 1), top 0.8s cubic-bezier(0.32, 0.72, 0, 1), width 0.8s cubic-bezier(0.32, 0.72, 0, 1)';
+      dockOuter.style.left = `${currentLeft}px`;
+      dockOuter.style.top = `${currentTop}px`;
+    });
+
+    // Navigation interaction
+    buttons.forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        if (isDragging) return;
+        if (btn.classList.contains('active')) return;
+        
+        buttons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        updateHighlight(btn);
+        
+        loader.classList.remove('hidden');
+        iframe.style.opacity = '0';
+        iframe.style.transform = 'scale(0.95)';
+        
+        setTimeout(() => {
+          // Trigger close via click to reuse logic
+          dockToggle.click();
+        }, 300);
+
+        setTimeout(() => {
+          iframe.src = btn.dataset.src;
+        }, 700);
+      });
+    });
+
+    // Reveal when iframe ready
+    iframe.addEventListener('load', () => {
+      setTimeout(() => {
+        loader.classList.add('hidden');
+        iframe.style.opacity = '1';
+        iframe.style.transform = 'scale(1)';
+      }, 200);
+    });
+  </script>
+</body>
+</html>
