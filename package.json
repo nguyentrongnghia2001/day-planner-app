@@ -10,8 +10,12 @@
   "build": {
     "appId": "com.dtsmart.dayplanner",
     "productName": "Day Planner",
+    "directories": {
+      "output": "dist"
+    },
     "win": {
-      "target": "nsis"
+      "target": "nsis",
+      "icon": "icon.ico"
     },
     "nsis": {
       "oneClick": false,
