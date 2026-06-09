@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Focus & Tasks</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #f4f4f5;
+      --card-bg: #ffffff;
+      --text-main: #18181b;
+      --text-muted: #71717a;
+      --border-color: #e4e4e7;
+      --accent: #18181b;
+      --accent-hover: #27272a;
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --focus-ring: rgba(24, 24, 27, 0.2);
+      --radius-sm: 8px;
+      --radius-md: 16px;
+      --radius-pill: 999px;
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body { 
+      font-family: 'Outfit', sans-serif; 
+      background: var(--bg-color); 
+      color: var(--text-main); 
+      min-height: 100dvh; 
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Typography */
+    h2 { 
+      font-weight: 600; 
+      font-size: 24px; 
+      letter-spacing: -0.02em; 
+      margin-bottom: 8px;
+    }
+
+    .date-label { 
+      color: var(--text-muted); 
+      font-size: 14px; 
+      margin-bottom: 32px; 
+      font-weight: 500;
+    }
+
+    /* Segmented Control Navigation */
+    .nav { 
+      display: flex; 
+      background: var(--border-color); 
+      padding: 4px; 
+      border-radius: var(--radius-pill); 
+      margin-bottom: 40px;
+    }
+    
+    .nav button { 
+      padding: 10px 24px; 
+      border: none; 
+      background: transparent; 
+      color: var(--text-muted); 
+      font-family: 'Outfit', sans-serif;
+      font-size: 14px; 
+      font-weight: 500;
+      cursor: pointer; 
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1); 
+      border-radius: var(--radius-pill); 
+    }
+    
+    .nav button:hover {
+      color: var(--text-main);
+    }
+
+    .nav button.active { 
+      background: var(--card-bg); 
+      color: var(--text-main); 
+      box-shadow: var(--shadow-sm); 
+    }
+    
+    .nav button:active {
+      transform: scale(0.98);
+    }
+
+    /* Main Container */
+    .screen { 
+      display: none; 
+      width: 100%;
+      max-width: 480px; 
+      background: var(--card-bg); 
+      border-radius: var(--radius-md); 
+      padding: 40px; 
+      box-shadow: var(--shadow-md); 
+      border: 1px solid var(--border-color);
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    .screen.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Todo Input */
+    .input-row { 
+      display: flex; 
+      gap: 12px; 
+      margin-bottom: 32px; 
+    }
+
+    .input-row input { 
+      flex: 1; 
+      padding: 14px 16px; 
+      border: 1px solid var(--border-color); 
+      border-radius: var(--radius-sm); 
+      font-family: 'Outfit', sans-serif;
+      font-size: 16px; 
+      outline: none; 
+      transition: all 0.2s;
+      background: var(--bg-color);
+    }
+    
+    .input-row input:focus { 
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--focus-ring);
+      background: var(--card-bg);
+    }
+    
+    .input-row input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .input-row button { 
+      padding: 14px 24px; 
+      background: var(--accent); 
+      color: #fff; 
+      border: none; 
+      border-radius: var(--radius-sm); 
+      cursor: pointer; 
+      font-family: 'Outfit', sans-serif;
+      font-size: 15px; 
+      font-weight: 500;
+      transition: all 0.2s; 
+    }
+    
+    .input-row button:hover { background: var(--accent-hover); }
+    .input-row button:active { transform: scale(0.98); }
+
+    /* Todo List */
+    #todoList {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .todo-item { 
+      display: flex; 
+      align-items: center; 
+      padding: 12px 16px; 
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      gap: 16px; 
+      transition: all 0.2s;
+    }
+    
+    .todo-item:hover {
+      border-color: #d4d4d8;
+    }
+
+    /* Custom Checkbox */
+    .checkbox-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .checkbox-wrapper input {
+      position: absolute;
+      opacity: 0;
+      cursor: pointer;
+      height: 0;
+      width: 0;
+    }
+
+    .checkmark {
+      height: 20px;
+      width: 20px;
+      background-color: transparent;
+      border: 2px solid var(--border-color);
+      border-radius: 6px;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .checkbox-wrapper:hover input ~ .checkmark {
+      border-color: var(--text-muted);
+    }
+
+    .checkbox-wrapper input:checked ~ .checkmark {
+      background-color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .checkmark:after {
+      content: "";
+      position: absolute;
+      display: none;
+      width: 4px;
+      height: 8px;
+      border: solid white;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+      margin-bottom: 2px;
+    }
+
+    .checkbox-wrapper input:checked ~ .checkmark:after {
+      display: block;
+    }
+    
+    .checkbox-wrapper input:focus-visible ~ .checkmark {
+      box-shadow: 0 0 0 3px var(--focus-ring);
+    }
+
+    .todo-item .todo-text { 
+      flex: 1; 
+      font-size: 16px; 
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+    
+    .todo-item .todo-text.done { 
+      text-decoration: line-through; 
+      color: var(--text-muted); 
+    }
+
+    .delete-btn { 
+      background: transparent; 
+      color: var(--text-muted); 
+      border: none; 
+      border-radius: var(--radius-sm); 
+      width: 32px; 
+      height: 32px; 
+      cursor: pointer; 
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s; 
+    }
+    
+    .delete-btn:hover { 
+      background: #fee2e2; 
+      color: var(--danger); 
+    }
+    
+    .delete-btn:active {
+      transform: scale(0.92);
+    }
+
+    .empty { 
+      text-align: center; 
+      color: var(--text-muted); 
+      padding: 40px 0; 
+      font-size: 15px; 
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Timer */
+    .timer-display { 
+      text-align: center; 
+      font-size: 64px; 
+      font-weight: 700; 
+      color: var(--text-main); 
+      padding: 40px 0 30px; 
+      font-family: 'JetBrains Mono', monospace; 
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.05em;
+    }
+
+    .timer-inputs { 
+      display: flex; 
+      justify-content: center; 
+      gap: 12px; 
+      margin-bottom: 32px; 
+    }
+    
+    .timer-inputs div { 
+      text-align: center; 
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    
+    .timer-inputs input { 
+      width: 72px; 
+      padding: 12px; 
+      text-align: center; 
+      font-size: 20px; 
+      font-family: 'JetBrains Mono', monospace;
+      border: 1px solid var(--border-color); 
+      border-radius: var(--radius-sm); 
+      outline: none; 
+      transition: all 0.2s;
+      background: var(--bg-color);
+    }
+    
+    .timer-inputs input:focus { 
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--focus-ring);
+      background: var(--card-bg);
+    }
+    
+    /* Remove arrows from number inputs */
+    .timer-inputs input::-webkit-outer-spin-button,
+    .timer-inputs input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .timer-inputs input[type=number] {
+      -moz-appearance: textfield;
+    }
+
+    .timer-inputs label { 
+      font-size: 12px; 
+      color: var(--text-muted); 
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .preset-btns { 
+      display: flex; 
+      justify-content: center; 
+      gap: 8px; 
+      margin-bottom: 24px; 
+      flex-wrap: wrap; 
+    }
+    
+    .preset-btns button { 
+      padding: 6px 16px; 
+      border: 1px solid var(--border-color); 
+      background: transparent; 
+      color: var(--text-main); 
+      border-radius: var(--radius-pill); 
+      cursor: pointer; 
+      font-size: 13px; 
+      font-family: 'Outfit', sans-serif;
+      font-weight: 500;
+      transition: all 0.2s; 
+    }
+    
+    .preset-btns button:hover { 
+      background: var(--bg-color); 
+      border-color: var(--text-muted);
+    }
+    
+    .preset-btns button:active {
+      transform: scale(0.96);
+    }
+
+    .timer-btns { 
+      display: grid; 
+      grid-template-columns: 1fr 1fr 1fr; 
+      gap: 12px; 
+    }
+    
+    .timer-btns button { 
+      padding: 14px 0; 
+      border: none; 
+      border-radius: var(--radius-sm); 
+      font-family: 'Outfit', sans-serif;
+      font-size: 15px; 
+      font-weight: 500;
+      cursor: pointer; 
+      color: #fff; 
+      transition: all 0.2s;
+    }
+    
+    #startBtn { background: var(--text-main); }
+    #startBtn:hover { background: var(--accent-hover); }
+    
+    #pauseBtn { background: var(--bg-color); color: var(--text-main); border: 1px solid var(--border-color); }
+    #pauseBtn:hover { background: #e4e4e7; }
+    
+    #resetBtn { background: transparent; color: var(--danger); border: 1px solid var(--border-color); }
+    #resetBtn:hover { background: #fee2e2; border-color: #fecaca; }
+    
+    .timer-btns button:active { transform: scale(0.96); }
+
+    .alarm { 
+      display: none; 
+      text-align: center; 
+      margin-top: 24px; 
+      font-size: 16px; 
+      color: var(--danger); 
+      font-weight: 600; 
+      animation: pulse 2s infinite; 
+      background: #fee2e2;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+    }
+    
+    @keyframes pulse { 
+      0% { opacity: 1; }
+      50% { opacity: 0.6; }
+      100% { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="nav">
+    <button class="active" onclick="switchScreen('todo')">Tasks</button>
+    <button onclick="switchScreen('timer')">Focus Timer</button>
+  </div>
+
+  <div id="todoScreen" class="screen active">
+    <h2>Daily Tasks</h2>
+    <div class="date-label" id="todayDate"></div>
+    <div class="input-row">
+      <input type="text" id="todoInput" placeholder="What needs to be done?" onkeypress="if(event.key==='Enter')addTodo()">
+      <button onclick="addTodo()">Add</button>
+    </div>
+    <div id="todoList"></div>
+  </div>
+
+  <div id="timerScreen" class="screen">
+    <h2>Focus Session</h2>
+    <div class="date-label">Set your target duration</div>
+    <div class="timer-inputs">
+      <div><input type="number" id="inputH" min="0" max="23" value="0"><label>Hr</label></div>
+      <div><input type="number" id="inputM" min="0" max="59" value="25"><label>Min</label></div>
+      <div><input type="number" id="inputS" min="0" max="59" value="0"><label>Sec</label></div>
+    </div>
+    <div class="preset-btns">
+      <button onclick="setPreset(5,0)">5m</button>
+      <button onclick="setPreset(15,0)">15m</button>
+      <button onclick="setPreset(25,0)">25m</button>
+      <button onclick="setPreset(50,0)">50m</button>
+    </div>
+    <div class="timer-display" id="timerDisplay">00:25:00</div>
+    <div class="timer-btns">
+      <button id="startBtn" onclick="startTimer()">Start</button>
+      <button id="pauseBtn" onclick="pauseTimer()">Pause</button>
+      <button id="resetBtn" onclick="resetTimer()">Reset</button>
+    </div>
+    <div class="alarm" id="alarm">Time's Up!</div>
+  </div>
+
+  <script>
+    // === Screen Switch ===
+    function switchScreen(name) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+      if (name === 'todo') { document.getElementById('todoScreen').classList.add('active'); document.querySelectorAll('.nav button')[0].classList.add('active'); }
+      else { document.getElementById('timerScreen').classList.add('active'); document.querySelectorAll('.nav button')[1].classList.add('active'); }
+    }
+
+    // === Todo List ===
+    let todos = JSON.parse(localStorage.getItem('todos4') || '[]');
+
+    function getToday() { return new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }); }
+    document.getElementById('todayDate').textContent = getToday();
+
+    function saveTodos() { localStorage.setItem('todos4', JSON.stringify(todos)); }
+
+    function addTodo() {
+      const input = document.getElementById('todoInput');
+      const text = input.value.trim();
+      if (!text) return;
+      todos.push({ text, done: false, id: Date.now() });
+      input.value = '';
+      saveTodos(); renderTodos();
+    }
+
+    function toggleTodo(id) {
+      const todo = todos.find(t => t.id === id);
+      if (todo) { todo.done = !todo.done; saveTodos(); renderTodos(); }
+    }
+
+    function deleteTodo(id) {
+      todos = todos.filter(t => t.id !== id);
+      saveTodos(); renderTodos();
+    }
+
+    function renderTodos() {
+      const list = document.getElementById('todoList');
+      if (!todos.length) { 
+        list.innerHTML = `
+          <div class="empty">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--border-color);"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"></path><path d="m9 12 2 2 4-4"></path></svg>
+            <span>All caught up. Enjoy your day!</span>
+          </div>`; 
+        return; 
+      }
+      list.innerHTML = todos.map(t =>
+        `<div class="todo-item">
+          <label class="checkbox-wrapper">
+            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTodo(${t.id})">
+            <span class="checkmark"></span>
+          </label>
+          <span class="todo-text ${t.done ? 'done' : ''}">${t.text}</span>
+          <button class="delete-btn" onclick="deleteTodo(${t.id})" aria-label="Delete task">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>`
+      ).join('');
+    }
+    renderTodos();
+
+    // === Countdown Timer ===
+    let totalSeconds = 300, remaining = 300, interval = null, running = false;
+
+    function setPreset(m, s) {
+      if (running) return;
+      document.getElementById('inputH').value = 0;
+      document.getElementById('inputM').value = m;
+      document.getElementById('inputS').value = s;
+      updateDisplay();
+    }
+
+    function getInputSeconds() {
+      const h = parseInt(document.getElementById('inputH').value) || 0;
+      const m = parseInt(document.getElementById('inputM').value) || 0;
+      const s = parseInt(document.getElementById('inputS').value) || 0;
+      return h * 3600 + m * 60 + s;
+    }
+
+    function updateDisplay() {
+      remaining = getInputSeconds();
+      totalSeconds = remaining;
+      const h = Math.floor(remaining / 3600);
+      const m = Math.floor((remaining % 3600) / 60);
+      const sec = remaining % 60;
+      document.getElementById('timerDisplay').textContent =
+        String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0') + ':' + String(sec).padStart(2,'0');
+    }
+
+    document.getElementById('inputH').addEventListener('input', () => { if (!running) updateDisplay(); });
+    document.getElementById('inputM').addEventListener('input', () => { if (!running) updateDisplay(); });
+    document.getElementById('inputS').addEventListener('input', () => { if (!running) updateDisplay(); });
+    updateDisplay();
+
+    function startTimer() {
+      if (running) return;
+      if (remaining <= 0) { remaining = getInputSeconds(); totalSeconds = remaining; }
+      if (remaining <= 0) return;
+      running = true;
+      document.getElementById('alarm').style.display = 'none';
+      interval = setInterval(() => {
+        remaining--;
+        const h = Math.floor(remaining / 3600);
+        const m = Math.floor((remaining % 3600) / 60);
+        const sec = remaining % 60;
+        document.getElementById('timerDisplay').textContent =
+          String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0') + ':' + String(sec).padStart(2,'0');
+        if (remaining <= 0) { clearInterval(interval); running = false; document.getElementById('alarm').style.display = 'block'; }
+      }, 1000);
+    }
+
+    function pauseTimer() { if (running) { clearInterval(interval); running = false; } }
+
+    function resetTimer() { clearInterval(interval); running = false; remaining = getInputSeconds(); totalSeconds = remaining; updateDisplay(); document.getElementById('alarm').style.display = 'none'; }
+  </script>
+</body>
+</html>

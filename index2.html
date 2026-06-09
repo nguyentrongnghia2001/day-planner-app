@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Todo & Countdown</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/geist@1.0.0/dist/fonts/geist-sans/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/geist@1.0.0/dist/fonts/geist-mono/style.css">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <style>
+    :root {
+      --bg: #f9fafb;
+      --surface: #ffffff;
+      --surface-hover: #f4f4f5;
+      --border: rgba(226, 232, 240, 0.5);
+      --border-dark: #e4e4e7;
+      --text-main: #18181b;
+      --text-muted: #71717a;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body { 
+      height: 100vh; 
+      display: flex; 
+      align-items: center; 
+      justify-content: center; 
+      background: var(--bg);
+      font-family: 'Geist Sans', system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .screen { 
+      display: none; 
+      width: 440px; 
+      max-height: 90vh; 
+      background: var(--surface); 
+      border: 1px solid var(--border); 
+      border-radius: 40px; 
+      padding: 40px; 
+      box-shadow: 0 20px 40px -15px rgba(0,0,0,0.05), 0 0 0 1px rgba(0,0,0,0.02); 
+      overflow-y: auto; 
+    }
+    .screen.active { 
+      display: flex; 
+      flex-direction: column;
+      animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.98) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* ── Navigation ── */
+    .nav { 
+      display: flex; 
+      background: #f4f4f5;
+      padding: 6px;
+      border-radius: 16px;
+      margin-bottom: 32px; 
+      border: 1px solid rgba(0,0,0,0.03);
+    }
+    .nav button { 
+      flex: 1; 
+      padding: 10px 12px; 
+      border: none; 
+      border-radius: 12px; 
+      background: transparent; 
+      color: var(--text-muted); 
+      font-size: 14px; 
+      font-weight: 600; 
+      cursor: pointer; 
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); 
+    }
+    .nav button:hover {
+      color: var(--text-main);
+    }
+    .nav button.active { 
+      background: var(--surface); 
+      color: var(--text-main); 
+      box-shadow: 0 2px 8px -2px rgba(0,0,0,0.08);
+    }
+
+    h1 { 
+      font-size: 24px; 
+      font-weight: 600; 
+      margin-bottom: 24px; 
+      letter-spacing: -0.03em; 
+      color: var(--text-main);
+    }
+
+    /* ── Todo ── */
+    .todo-input { 
+      display: flex; 
+      gap: 12px; 
+      margin-bottom: 32px; 
+    }
+    .todo-input input { 
+      flex: 1; 
+      padding: 14px 18px; 
+      border: 1px solid var(--border-dark); 
+      border-radius: 16px; 
+      background: var(--surface); 
+      color: var(--text-main); 
+      font-size: 15px; 
+      outline: none; 
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .todo-input input::placeholder { color: #a1a1aa; }
+    .todo-input input:focus { 
+      border-color: var(--accent); 
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+    }
+    .todo-input button { 
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 24px; 
+      border: none; 
+      border-radius: 16px; 
+      background: var(--text-main); 
+      color: var(--surface); 
+      font-size: 14px; 
+      font-weight: 600; 
+      cursor: pointer; 
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1); 
+    }
+    .todo-input button:hover { 
+      background: #27272a;
+    }
+    .todo-input button:active { 
+      transform: scale(0.96); 
+    }
+
+    .todo-list { 
+      list-style: none; 
+      display: flex; 
+      flex-direction: column; 
+      gap: 10px; 
+    }
+    .todo-item { 
+      display: flex; 
+      align-items: center; 
+      gap: 14px; 
+      padding: 14px; 
+      border-radius: 16px; 
+      background: transparent;
+      border: 1px solid transparent;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1); 
+    }
+    .todo-item:hover { 
+      background: var(--surface-hover); 
+      border-color: var(--border-dark);
+    }
+    .todo-item .checkbox { 
+      width: 22px; 
+      height: 22px; 
+      border: 1.5px solid #d4d4d8; 
+      border-radius: 6px; 
+      cursor: pointer; 
+      display: flex; 
+      align-items: center; 
+      justify-content: center; 
+      flex-shrink: 0; 
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1); 
+      color: transparent; 
+    }
+    .todo-item:hover .checkbox {
+      border-color: #a1a1aa;
+    }
+    .todo-item .checkbox.checked { 
+      background: var(--accent); 
+      border-color: var(--accent); 
+      color: white; 
+    }
+    .todo-item .checkbox i {
+      font-size: 14px;
+      font-weight: bold;
+    }
+    .todo-item .text { 
+      flex: 1; 
+      font-size: 15px; 
+      transition: color 0.2s ease; 
+      color: #3f3f46;
+    }
+    .todo-item .text.done { 
+      text-decoration: line-through; 
+      color: #a1a1aa; 
+    }
+    .todo-item .delete { 
+      background: none; 
+      border: none; 
+      color: #a1a1aa; 
+      cursor: pointer; 
+      font-size: 20px; 
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1); 
+    }
+    .todo-item:hover .delete {
+      opacity: 1;
+    }
+    .todo-item .delete:hover { 
+      color: var(--danger); 
+    }
+    .todo-item .delete:active {
+      transform: scale(0.9);
+    }
+
+    .empty { 
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      text-align: center; 
+      color: var(--text-muted); 
+      padding: 48px 0; 
+    }
+    .empty i {
+      font-size: 36px;
+      color: #e4e4e7;
+    }
+    .empty p {
+      font-size: 14px;
+    }
+
+    /* ── Countdown ── */
+    .cd-display { 
+      text-align: center; 
+      padding: 16px 0 32px; 
+    }
+    .cd-display .time { 
+      font-family: 'Geist Mono', monospace;
+      font-size: 72px; 
+      font-weight: 500; 
+      letter-spacing: -0.05em; 
+      font-variant-numeric: tabular-nums; 
+      line-height: 1;
+      color: var(--text-main);
+    }
+    .cd-display .unit { 
+      font-size: 13px; 
+      color: var(--text-muted); 
+      margin-top: 16px; 
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 600;
+    }
+
+    .cd-setup { 
+      display: flex; 
+      gap: 12px; 
+      justify-content: center; 
+      margin-bottom: 32px; 
+    }
+    .cd-setup input { 
+      width: 80px; 
+      padding: 14px; 
+      border: 1px solid var(--border-dark); 
+      border-radius: 12px; 
+      background: transparent; 
+      color: var(--text-main); 
+      font-size: 20px; 
+      font-weight: 500; 
+      text-align: center; 
+      outline: none; 
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .cd-setup input:focus { 
+      border-color: var(--accent); 
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+    }
+    .cd-setup input::placeholder { color: #d4d4d8; font-size: 16px; }
+    .cd-setup span { 
+      display: flex; 
+      align-items: center; 
+      color: var(--text-muted); 
+      font-size: 20px; 
+      font-weight: 500;
+    }
+
+    .cd-actions { 
+      display: flex; 
+      gap: 12px; 
+      justify-content: center; 
+    }
+    .cd-actions button { 
+      padding: 14px 28px; 
+      border: none; 
+      border-radius: 16px; 
+      font-size: 14px; 
+      font-weight: 600; 
+      cursor: pointer; 
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1); 
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cd-actions .btn-start { 
+      background: var(--text-main); 
+      color: var(--surface); 
+    }
+    .cd-actions .btn-start:hover { 
+      background: #27272a; 
+      transform: translateY(-1px);
+      box-shadow: 0 10px 20px -10px rgba(0,0,0,0.2);
+    }
+    .cd-actions .btn-pause { 
+      background: var(--surface); 
+      color: var(--text-main); 
+      border: 1px solid var(--border-dark);
+    }
+    .cd-actions .btn-pause:hover { background: var(--surface-hover); }
+    .cd-actions .btn-reset { 
+      background: transparent; 
+      color: var(--text-muted); 
+    }
+    .cd-actions .btn-reset:hover { color: var(--text-main); background: var(--surface-hover); }
+    .cd-actions button:active:not(:disabled) { transform: scale(0.96); }
+    .cd-actions button:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    .cd-status { 
+      text-align: center; 
+      margin-top: 24px; 
+      color: var(--text-muted); 
+      font-size: 13px; 
+      font-weight: 500;
+      height: 20px;
+    }
+    .cd-status.finished { color: var(--accent); font-weight: 600; }
+
+    /* scrollbar */
+    .screen::-webkit-scrollbar { width: 6px; }
+    .screen::-webkit-scrollbar-track { background: transparent; }
+    .screen::-webkit-scrollbar-thumb { background: #e4e4e7; border-radius: 6px; }
+    .screen::-webkit-scrollbar-thumb:hover { background: #d4d4d8; }
+    
+    /* remove number input arrows */
+    input[type=number]::-webkit-inner-spin-button, 
+    input[type=number]::-webkit-outer-spin-button { 
+      -webkit-appearance: none; 
+      margin: 0; 
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body>
+
+<div class="screen active" id="screenTodo">
+  <div class="nav">
+    <button class="active" onclick="switchScreen('todo')">Tasks</button>
+    <button onclick="switchScreen('countdown')">Timer</button>
+  </div>
+  <h1>Priorities</h1>
+  <div class="todo-input">
+    <input id="todoInput" placeholder="New objective..." autofocus>
+    <button onclick="addTodo()">Create</button>
+  </div>
+  <ul class="todo-list" id="todoList"></ul>
+  <div class="empty" id="todoEmpty">
+    <i class="ph ph-list-checks"></i>
+    <p>Inbox zero. You are all caught up.</p>
+  </div>
+</div>
+
+<div class="screen" id="screenCountdown">
+  <div class="nav">
+    <button onclick="switchScreen('todo')">Tasks</button>
+    <button class="active" onclick="switchScreen('countdown')">Timer</button>
+  </div>
+  <h1>Focus Session</h1>
+  <div class="cd-display">
+    <div class="time" id="cdTime">00:00</div>
+    <div class="unit">Minutes &nbsp;&middot;&nbsp; Seconds</div>
+  </div>
+  <div class="cd-setup">
+    <input id="cdMinutes" type="number" min="0" max="999" placeholder="00">
+    <span>:</span>
+    <input id="cdSeconds" type="number" min="0" max="59" placeholder="00">
+  </div>
+  <div class="cd-actions">
+    <button class="btn-start" id="cdBtnStart" onclick="countdownStart()">
+      <i class="ph-fill ph-play"></i> Start
+    </button>
+    <button class="btn-pause" id="cdBtnPause" onclick="countdownPause()" disabled>
+      <i class="ph-fill ph-pause"></i> Pause
+    </button>
+    <button class="btn-reset" onclick="countdownReset()">
+      <i class="ph ph-arrow-counter-clockwise"></i>
+    </button>
+  </div>
+  <div class="cd-status" id="cdStatus">Ready to focus</div>
+</div>
+
+<script>
+  // ── Screen switch ──
+  function switchScreen(name) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+    
+    if (name === 'todo') {
+      document.getElementById('screenTodo').classList.add('active');
+      document.querySelectorAll('.nav button:nth-child(1)').forEach(b => b.classList.add('active'));
+      document.getElementById('todoInput').focus();
+    } else {
+      document.getElementById('screenCountdown').classList.add('active');
+      document.querySelectorAll('.nav button:nth-child(2)').forEach(b => b.classList.add('active'));
+    }
+  }
+
+  // ── Todo ──
+  let todos = JSON.parse(localStorage.getItem('todos_day_v3')) || [];
+
+  function saveTodos() {
+    localStorage.setItem('todos_day_v3', JSON.stringify(todos));
+    renderTodos();
+  }
+
+  function renderTodos() {
+    const list = document.getElementById('todoList');
+    const empty = document.getElementById('todoEmpty');
+    list.innerHTML = '';
+    if (todos.length === 0) {
+      empty.style.display = 'flex';
+      return;
+    }
+    empty.style.display = 'none';
+    todos.forEach((t, i) => {
+      const li = document.createElement('li');
+      li.className = 'todo-item';
+      li.innerHTML = `
+        <div class="checkbox ${t.done ? 'checked' : ''}" onclick="toggleTodo(${i})">
+          ${t.done ? '<i class="ph-bold ph-check"></i>' : ''}
+        </div>
+        <span class="text ${t.done ? 'done' : ''}">${escapeHtml(t.text)}</span>
+        <button class="delete" onclick="deleteTodo(${i})"><i class="ph ph-x"></i></button>
+      `;
+      list.appendChild(li);
+    });
+  }
+
+  function addTodo() {
+    const input = document.getElementById('todoInput');
+    const text = input.value.trim();
+    if (!text) return;
+    todos.push({ text, done: false });
+    input.value = '';
+    saveTodos();
+  }
+
+  function toggleTodo(i) {
+    todos[i].done = !todos[i].done;
+    saveTodos();
+  }
+
+  function deleteTodo(i) {
+    todos.splice(i, 1);
+    saveTodos();
+  }
+
+  function escapeHtml(s) {
+    const div = document.createElement('div');
+    div.textContent = s;
+    return div.innerHTML;
+  }
+
+  document.getElementById('todoInput').addEventListener('keydown', e => { if (e.key === 'Enter') addTodo(); });
+  renderTodos();
+
+  // ── Countdown ──
+  let cdInterval = null;
+  let cdTotalSeconds = 0;
+  let cdRemaining = 0;
+  let cdRunning = false;
+
+  function cdDisplay(seconds) {
+    if (seconds < 0) seconds = 0;
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    document.getElementById('cdTime').textContent =
+      String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  }
+
+  function cdGetInputSeconds() {
+    const m = parseInt(document.getElementById('cdMinutes').value) || 0;
+    const s = parseInt(document.getElementById('cdSeconds').value) || 0;
+    return m * 60 + Math.min(s, 59);
+  }
+
+  function cdSetInputFromSeconds(sec) {
+    if (sec < 0) sec = 0;
+    document.getElementById('cdMinutes').value = Math.floor(sec / 60) || '';
+    document.getElementById('cdSeconds').value = sec % 60 || '';
+  }
+
+  function countdownStart() {
+    if (cdRunning) return;
+    if (cdRemaining <= 0) {
+      cdTotalSeconds = cdGetInputSeconds();
+      if (cdTotalSeconds <= 0) return;
+      cdRemaining = cdTotalSeconds;
+    }
+    cdRunning = true;
+    document.getElementById('cdBtnStart').disabled = true;
+    document.getElementById('cdBtnPause').disabled = false;
+    document.getElementById('cdStatus').className = 'cd-status';
+    document.getElementById('cdStatus').textContent = 'Session active...';
+
+    cdInterval = setInterval(() => {
+      cdRemaining--;
+      cdDisplay(cdRemaining);
+      if (cdRemaining <= 0) {
+        clearInterval(cdInterval);
+        cdInterval = null;
+        cdRunning = false;
+        document.getElementById('cdBtnStart').disabled = false;
+        document.getElementById('cdBtnPause').disabled = true;
+        document.getElementById('cdStatus').className = 'cd-status finished';
+        document.getElementById('cdStatus').textContent = 'Session complete!';
+        cdSetInputFromSeconds(0);
+        cdRemaining = 0;
+      }
+    }, 1000);
+  }
+
+  function countdownPause() {
+    if (!cdRunning) return;
+    clearInterval(cdInterval);
+    cdInterval = null;
+    cdRunning = false;
+    document.getElementById('cdBtnStart').disabled = false;
+    document.getElementById('cdBtnPause').disabled = true;
+    document.getElementById('cdStatus').textContent = 'Paused';
+  }
+
+  function countdownReset() {
+    clearInterval(cdInterval);
+    cdInterval = null;
+    cdRunning = false;
+    cdRemaining = 0;
+    document.getElementById('cdBtnStart').disabled = false;
+    document.getElementById('cdBtnPause').disabled = true;
+    cdSetInputFromSeconds(0);
+    cdDisplay(0);
+    document.getElementById('cdStatus').className = 'cd-status';
+    document.getElementById('cdStatus').textContent = 'Ready to focus';
+  }
+</script>
+
+</body>
+</html>
