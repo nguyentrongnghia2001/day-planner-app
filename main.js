@@ -16,8 +16,8 @@ function createWindow () {
     }
   })
 
-  // Tải file index3.html của ứng dụng.
-  win.loadFile('index3.html')
+  // Tải file main.html của ứng dụng.
+  win.loadFile('main.html')
 }
 
 // Khởi tạo app khi Electron đã sẵn sàng
