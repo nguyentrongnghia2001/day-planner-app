@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Day Planner - Vanguard</title>
+  <title>Day Planner - Vanguard Editorial</title>
   
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -13,285 +13,309 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            sans: ['"Geist Sans"', '"Plus Jakarta Sans"', 'sans-serif'],
+            serif: ['"Instrument Serif"', '"Playfair Display"', 'serif'],
+            mono: ['"Geist Mono"', '"JetBrains Mono"', 'monospace'],
           },
           colors: {
-            background: '#050505',
+            bone: '#FBFBFA',
+            charcoal: '#2F3437',
+            mutedgray: '#787774',
+            bordergray: '#EAEAEA',
+            paleRed: '#FDEBEC',
+            paleRedText: '#9F2F2D',
+            paleGreen: '#EDF3EC',
+            paleGreenText: '#346538',
+            paleBlue: '#E1F3FE',
+            paleBlueText: '#1F6C9F',
           }
         }
       }
     }
   </script>
 
-  <!-- Typography -->
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Google Fonts for Editorial Aesthetic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Geist+Sans:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   
-  <!-- Icons -->
+  <!-- Phosphor Icons -->
   <script src="https://unpkg.com/@phosphor-icons/web"></script>
 
   <style>
-    body {
-      background-color: #050505;
-      color: #e2e8f0;
-      font-family: 'Plus Jakarta Sans', sans-serif;
+    html, body {
+      background-color: #FBFBFA;
+      color: #2F3437;
+      width: 100%;
       min-height: 100dvh;
+    }
+
+    *:focus, *:active {
+      outline: none !important;
+    }
+
+    input:focus-visible, button:focus-visible, a:focus-visible, .nav-pill:focus-visible {
+      box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px #2F3437 !important;
+    }
+
+    body {
+      font-family: 'Geist Sans', sans-serif;
       overflow-x: hidden;
     }
     
-    /* Ethereal Glow */
-    .glow-bg {
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      width: 100vw;
-      height: 100vw;
-      max-width: 900px;
-      max-height: 900px;
-      background: radial-gradient(circle, rgba(255,255,255,0.03) 0%, rgba(16,185,129,0.02) 40%, rgba(0,0,0,0) 70%);
-      transform: translate(-50%, -50%);
-      z-index: -1;
-      pointer-events: none;
-      filter: blur(80px);
+    /* Style global scrollbars for minimalist style */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FBFBFA;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #EAEAEA;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #787774;
     }
 
-    /* Film Grain Noise */
+    /* Subtle paper noise texture overlay */
     .noise-overlay {
       position: fixed;
       inset: 0;
       z-index: 50;
       pointer-events: none;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.03'/%3E%3C/svg%3E");
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.02'/%3E%3C/svg%3E");
     }
 
-    /* Double Bezel Architecture */
-    .bezel-outer {
-      background: rgba(255, 255, 255, 0.02);
-      border: 1px solid rgba(255, 255, 255, 0.04);
-      border-radius: 2rem;
-      padding: 0.375rem;
-      box-shadow: 0 40px 80px rgba(0,0,0,0.6);
-      transition: all 0.8s cubic-bezier(0.32, 0.72, 0, 1);
+    /* Minimalist layout panel card */
+    .bento-panel {
+      background: #FFFFFF;
+      border: 1px solid #EAEAEA;
+      border-radius: 12px;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.02);
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .bezel-inner {
-      background: rgba(255, 255, 255, 0.02);
-      border: 1px solid rgba(255, 255, 255, 0.03);
-      border-radius: calc(2rem - 0.375rem);
-      box-shadow: inset 0 1px 1px rgba(255,255,255,0.08);
-      backdrop-filter: blur(32px);
-      -webkit-backdrop-filter: blur(32px);
-      position: relative;
-      overflow: hidden;
+    .bento-panel:hover {
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.04);
+    }
+
+    /* Input Field styling */
+    .minimal-input {
+      background: #F7F6F3;
+      border: 1px solid #EAEAEA;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .minimal-input:focus {
+      outline: none;
+      border-color: #787774;
+      background: #FFFFFF;
     }
     
-    /* Subtle inner gradient for the inner bezel */
-    .bezel-inner::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0) 100%);
-      pointer-events: none;
-    }
-
-    /* Form Elements */
-    .glass-input {
-      background: rgba(0, 0, 0, 0.3);
-      border: 1px solid rgba(255, 255, 255, 0.05);
-      box-shadow: inset 0 2px 8px rgba(0,0,0,0.4);
-      transition: all 0.5s cubic-bezier(0.32, 0.72, 0, 1);
-    }
-    .glass-input:focus {
-      outline: none;
-      border-color: rgba(255, 255, 255, 0.2);
-      background: rgba(255,255,255,0.04);
-    }
-    /* Hide number arrows */
-    .glass-input::-webkit-outer-spin-button,
-    .glass-input::-webkit-inner-spin-button {
+    /* Remove arrows from number input */
+    .minimal-input::-webkit-outer-spin-button,
+    .minimal-input::-webkit-inner-spin-button {
       -webkit-appearance: none;
       margin: 0;
     }
 
     /* Custom Checkbox */
     .checkbox-custom {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.15);
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+      border: 1px solid #CCCCCC;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: all 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
       cursor: pointer;
     }
     .checkbox-custom.checked {
-      background: #ffffff;
-      border-color: #ffffff;
-      color: #050505;
-      transform: scale(0.95);
+      background: #EDF3EC;
+      border-color: #346538;
+      color: #346538;
     }
 
     /* Screen Transitions */
     .screen {
       display: none;
       opacity: 0;
-      transform: translateY(30px) scale(0.98);
-      filter: blur(10px);
-      transition: all 0.8s cubic-bezier(0.32, 0.72, 0, 1);
+      transform: translateY(16px);
+      transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .screen.active {
       display: block;
       opacity: 1;
-      transform: translateY(0) scale(1);
-      filter: blur(0);
+      transform: translateY(0);
     }
 
-    /* Eyebrow Label */
-    .eyebrow {
-      font-size: 0.65rem;
-      text-transform: uppercase;
-      letter-spacing: 0.25em;
-      font-weight: 600;
-      color: rgba(255, 255, 255, 0.4);
+    /* Keyboard shortcut indicator */
+    kbd {
+      font-family: 'Geist Mono', monospace;
+      border: 1px solid #EAEAEA;
+      border-radius: 4px;
+      background: #F7F6F3;
+      padding: 2px 6px;
+      font-size: 10px;
+      color: #787774;
     }
 
-    /* Entry Animations */
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(40px); filter: blur(8px); }
-      to { opacity: 1; transform: translateY(0); filter: blur(0); }
+    /* ── Mobile Responsive Override ── */
+    @media (max-width: 480px) {
+      .bento-panel {
+        padding: 24px 20px;
+      }
+      .bento-panel h2 {
+        font-size: 16px;
+      }
+      #dateLabel {
+        font-size: 9px;
+      }
+      .nav-pill {
+        padding: 8px 18px;
+        font-size: 11px;
+      }
+      #navHighlight {
+        w-max: 60px;
+      }
+      #cdDisplay #cdTime {
+        font-size: 44px;
+      }
+      .minimal-input {
+        padding-top: 8px;
+        padding-bottom: 8px;
+        font-size: 13px;
+      }
+      #todoAdd {
+        font-size: 11px;
+        height: 38px;
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+      .cd-presets button {
+        padding: 4px 10px;
+        font-size: 9px;
+      }
+      #cdReset, #cdStart {
+        padding-top: 10px;
+        padding-bottom: 10px;
+        font-size: 11px;
+      }
     }
-    .animate-fade-up {
-      animation: fadeUp 1s cubic-bezier(0.32, 0.72, 0, 1) forwards;
-      opacity: 0;
-    }
-    .delay-100 { animation-delay: 100ms; }
-    .delay-200 { animation-delay: 200ms; }
-    .delay-300 { animation-delay: 300ms; }
-
   </style>
 </head>
-<body class="antialiased relative selection:bg-white/20">
+<body class="antialiased relative selection:bg-charcoal/10">
   <div class="noise-overlay"></div>
-  <div class="glow-bg"></div>
   
-  <div class="max-w-[600px] mx-auto pt-24 md:pt-32 px-6 pb-40 w-full flex flex-col gap-16 relative z-10">
+  <div class="max-w-[560px] mx-auto pt-16 md:pt-28 px-4 md:px-6 pb-24 w-full flex flex-col gap-10 relative z-10">
     
     <!-- Header -->
-    <header class="flex flex-col items-center text-center gap-6 animate-fade-up delay-100">
-      <div class="inline-flex items-center justify-center rounded-full px-4 py-1.5 bg-white/[0.03] border border-white/5 backdrop-blur-md shadow-sm">
-        <span class="eyebrow" id="dateLabel"></span>
+    <header class="flex flex-col items-center text-center gap-4">
+      <div class="inline-flex items-center justify-center rounded-full px-4 py-1 bg-paleBlue border border-paleBlueText/10">
+        <span class="text-[10px] uppercase tracking-[0.2em] font-semibold text-paleBlueText" id="dateLabel"></span>
       </div>
-      <h1 class="text-5xl md:text-6xl font-medium tracking-tight text-white/90">Day Planner</h1>
+      <h1 class="text-4xl md:text-6xl font-light tracking-tight text-charcoal font-serif italic">Day Planner</h1>
     </header>
 
-    <!-- Nav (Fluid Island) -->
-    <nav class="flex justify-center animate-fade-up delay-200">
-      <div class="flex items-center p-1.5 bg-black/40 border border-white/10 rounded-full backdrop-blur-2xl shadow-2xl relative">
-        <button class="nav-pill active relative px-8 py-3 rounded-full text-sm font-medium text-white/50 hover:text-white/80 transition-colors duration-500 z-10" data-screen="todo">
+    <!-- Navigation Island -->
+    <nav class="flex justify-center">
+      <div class="flex items-center p-1 bg-white border border-bordergray rounded-full shadow-sm relative">
+        <button class="nav-pill active relative px-6 py-2.5 rounded-full text-xs font-semibold text-charcoal/60 hover:text-charcoal transition-all duration-300 z-10" data-screen="todo">
           Tasks
         </button>
-        <button class="nav-pill relative px-8 py-3 rounded-full text-sm font-medium text-white/50 hover:text-white/80 transition-colors duration-500 z-10" data-screen="countdown">
+        <button class="nav-pill relative px-6 py-2.5 rounded-full text-xs font-semibold text-charcoal/60 hover:text-charcoal transition-all duration-300 z-10" data-screen="countdown">
           Focus
         </button>
-        <!-- Active Pill Highlight (Dynamic via CSS/JS) -->
-        <div id="navHighlight" class="absolute left-1.5 top-1.5 bottom-1.5 w-[100px] bg-white/10 border border-white/10 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)] transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)]"></div>
+        <!-- Highlight block slider -->
+        <div id="navHighlight" class="absolute left-1 top-1 bottom-1 w-[70px] bg-charcoal/5 border border-charcoal/5 rounded-full transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"></div>
       </div>
     </nav>
 
-    <!-- Content Area -->
-    <main class="relative animate-fade-up delay-300">
+    <!-- Main Content Area -->
+    <main class="relative">
       
-      <!-- Screen 1: Todo -->
+      <!-- Screen 1: Todo List -->
       <div class="screen active" id="screen-todo">
-        <div class="bezel-outer group/bezel">
-          <div class="bezel-inner p-6 md:p-10 flex flex-col gap-10">
-            
-            <div class="flex justify-between items-center relative z-10">
-              <h2 class="text-2xl font-medium text-white/90 tracking-tight">Agenda</h2>
-              <span class="text-[11px] font-medium text-white/50 bg-black/30 px-3 py-1.5 rounded-full border border-white/5 backdrop-blur-md" id="taskBadge">0 tasks</span>
-            </div>
+        <div class="bento-panel p-8 flex flex-col gap-8">
+          
+          <div class="flex justify-between items-center border-b border-bordergray pb-4">
+            <h2 class="text-lg font-semibold text-charcoal tracking-tight">Agenda</h2>
+            <span class="text-[10px] uppercase tracking-wider font-semibold text-paleGreenText bg-paleGreen px-3 py-1 rounded-full border border-paleGreenText/10" id="taskBadge">0 tasks</span>
+          </div>
 
-            <div class="flex flex-col gap-6 relative z-10">
-              <div class="flex gap-3 items-center">
-                <input type="text" id="todoInput" placeholder="What needs to be done?" class="glass-input flex-1 rounded-full py-4 px-6 text-sm md:text-base text-white/90 placeholder-white/30" autofocus>
-                
-                <!-- Button-in-Button CTA -->
-                <button id="todoAdd" class="group relative flex items-center justify-center bg-white text-black h-[56px] pl-6 pr-2 rounded-full transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.96]">
-                  <span class="text-sm font-semibold tracking-wide mr-4">Add</span>
-                  <div class="w-10 h-10 rounded-full bg-black/5 flex items-center justify-center transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:translate-x-1 group-hover:-translate-y-[1px] group-hover:scale-105">
-                    <i class="ph-bold ph-arrow-up text-lg"></i>
-                  </div>
-                </button>
-              </div>
-
-              <ul id="todoList" class="flex flex-col gap-3"></ul>
+          <div class="flex flex-col gap-6">
+            <div class="flex gap-2 items-center">
+              <input type="text" id="todoInput" placeholder="Add new objective..." class="minimal-input flex-1 rounded-lg py-3 px-4 text-sm text-charcoal placeholder-charcoal/40" autofocus>
               
-              <div id="emptyState" class="py-16 flex flex-col items-center justify-center gap-5 text-white/20">
-                <i class="ph-light ph-wind text-5xl"></i>
-                <p class="text-sm tracking-wide">The mind is clear.</p>
-              </div>
+              <button id="todoAdd" class="bg-charcoal text-white hover:bg-charcoal/90 h-[46px] px-6 rounded-lg text-xs font-semibold tracking-wide transition-all active:scale-[0.97]">
+                Add
+              </button>
             </div>
 
-            <div class="flex justify-between items-center border-t border-white/5 pt-6 mt-2 relative z-10">
-              <button id="clearDone" class="text-xs uppercase tracking-widest font-semibold text-white/30 hover:text-white/80 transition-colors duration-500">Clear completed</button>
+            <ul id="todoList" class="flex flex-col gap-2.5"></ul>
+            
+            <div id="emptyState" class="py-12 flex flex-col items-center justify-center gap-4 text-mutedgray/40">
+              <i class="ph-bold ph-wind text-3xl"></i>
+              <p class="text-xs tracking-wide font-medium">The agenda is currently blank.</p>
             </div>
+          </div>
+
+          <div class="flex justify-between items-center border-t border-bordergray pt-4 mt-2">
+            <button id="clearDone" class="text-[10px] uppercase tracking-widest font-bold text-mutedgray hover:text-charcoal transition-all">Clear completed</button>
+            <span class="text-[10px] text-mutedgray/60 font-mono hidden sm:inline">Press <kbd>Enter</kbd> to add</span>
           </div>
         </div>
       </div>
 
-      <!-- Screen 2: Countdown -->
+      <!-- Screen 2: Focus Timer -->
       <div class="screen" id="screen-countdown">
-        <div class="bezel-outer">
-          <div class="bezel-inner p-8 md:p-12 flex flex-col gap-12 items-center relative z-10">
-            
-            <div class="flex flex-col items-center gap-4 w-full">
-              <span class="eyebrow bg-black/20 px-4 py-1.5 rounded-full border border-white/5">Focus Session</span>
-              
-              <div id="cdDisplay" class="py-8 w-full text-center flex justify-center items-center text-7xl md:text-[7rem] font-light tracking-tighter tabular-nums text-white/90 leading-none drop-shadow-2xl">
-                <span id="cdTime">25:00</span>
-              </div>
+        <div class="bento-panel p-8 flex flex-col gap-8 items-center">
+          
+          <div class="flex flex-col items-center gap-2 w-full border-b border-bordergray pb-4">
+            <span class="text-[10px] uppercase tracking-[0.2em] text-mutedgray font-semibold">Focus Session</span>
+            <div id="cdDisplay" class="py-4 text-center text-5xl md:text-7xl font-light tracking-tighter font-mono text-charcoal leading-none">
+              <span id="cdTime">25:00</span>
             </div>
-
-            <!-- Setters -->
-            <div class="flex gap-6 items-center">
-              <div class="flex flex-col items-center gap-3">
-                <input type="number" id="cdHours" min="0" max="99" value="0" class="glass-input w-20 md:w-24 text-center rounded-[1.5rem] py-4 md:py-5 text-3xl md:text-4xl text-white/90 font-light">
-                <label class="text-[10px] uppercase tracking-[0.2em] text-white/40 font-semibold">Hours</label>
-              </div>
-              <span class="text-2xl text-white/20 pb-8">:</span>
-              <div class="flex flex-col items-center gap-3">
-                <input type="number" id="cdMinutes" min="0" max="59" value="25" class="glass-input w-20 md:w-24 text-center rounded-[1.5rem] py-4 md:py-5 text-3xl md:text-4xl text-white/90 font-light">
-                <label class="text-[10px] uppercase tracking-[0.2em] text-white/40 font-semibold">Minutes</label>
-              </div>
-              <span class="text-2xl text-white/20 pb-8">:</span>
-              <div class="flex flex-col items-center gap-3">
-                <input type="number" id="cdSeconds" min="0" max="59" value="0" class="glass-input w-20 md:w-24 text-center rounded-[1.5rem] py-4 md:py-5 text-3xl md:text-4xl text-white/90 font-light">
-                <label class="text-[10px] uppercase tracking-[0.2em] text-white/40 font-semibold">Seconds</label>
-              </div>
-            </div>
-
-            <!-- Presets -->
-            <div class="flex flex-wrap justify-center gap-3 cd-presets w-full">
-              <button data-preset="300" class="px-5 py-2.5 rounded-full border border-white/10 text-xs font-semibold tracking-wide text-white/50 hover:text-white/90 hover:bg-white/5 transition-all duration-400">5 Min</button>
-              <button data-preset="900" class="px-5 py-2.5 rounded-full border border-white/10 text-xs font-semibold tracking-wide text-white/50 hover:text-white/90 hover:bg-white/5 transition-all duration-400">15 Min</button>
-              <button data-preset="1500" class="px-5 py-2.5 rounded-full border border-white/10 text-xs font-semibold tracking-wide text-white/50 hover:text-white/90 hover:bg-white/5 transition-all duration-400">25 Min</button>
-              <button data-preset="3600" class="px-5 py-2.5 rounded-full border border-white/10 text-xs font-semibold tracking-wide text-white/50 hover:text-white/90 hover:bg-white/5 transition-all duration-400">1 Hour</button>
-            </div>
-
-            <!-- Controls (Button-in-Button Architecture) -->
-            <div class="flex flex-col md:flex-row gap-4 w-full mt-4">
-              <button id="cdReset" class="flex-1 px-6 py-4 rounded-full bg-white/5 border border-white/10 text-white/60 hover:text-white hover:bg-white/10 text-sm font-semibold tracking-wide transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98]">
-                Reset Timer
-              </button>
-              
-              <button id="cdStart" class="group relative flex-[2] flex items-center justify-between bg-white text-black h-[56px] pl-8 pr-2 rounded-full transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.96]">
-                <span id="cdStartText" class="text-sm font-bold tracking-wide">Start Session</span>
-                <div class="w-10 h-10 rounded-full bg-black/10 flex items-center justify-center transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:translate-x-1 group-hover:-translate-y-[1px] group-hover:scale-105">
-                  <i id="cdStartIcon" class="ph-fill ph-play text-lg"></i>
-                </div>
-              </button>
-            </div>
-            
           </div>
+
+          <!-- Timer Input Setters -->
+          <div class="flex gap-4 items-center">
+            <div class="flex flex-col items-center gap-1.5">
+              <input type="number" id="cdHours" min="0" max="99" value="0" class="minimal-input w-16 text-center rounded-lg py-2.5 text-lg font-mono text-charcoal font-medium">
+              <label class="text-[9px] uppercase tracking-widest text-mutedgray font-semibold">Hours</label>
+            </div>
+            <span class="text-lg text-mutedgray/30 pb-4">:</span>
+            <div class="flex flex-col items-center gap-1.5">
+              <input type="number" id="cdMinutes" min="0" max="59" value="25" class="minimal-input w-16 text-center rounded-lg py-2.5 text-lg font-mono text-charcoal font-medium">
+              <label class="text-[9px] uppercase tracking-widest text-mutedgray font-semibold">Minutes</label>
+            </div>
+            <span class="text-lg text-mutedgray/30 pb-4">:</span>
+            <div class="flex flex-col items-center gap-1.5">
+              <input type="number" id="cdSeconds" min="0" max="59" value="0" class="minimal-input w-16 text-center rounded-lg py-2.5 text-lg font-mono text-charcoal font-medium">
+              <label class="text-[9px] uppercase tracking-widest text-mutedgray font-semibold">Seconds</label>
+            </div>
+          </div>
+
+          <!-- Presets -->
+          <div class="flex flex-wrap justify-center gap-2 cd-presets w-full">
+            <button data-preset="300" class="px-4 py-1.5 rounded-full border border-bordergray text-[10px] font-semibold tracking-wider text-mutedgray hover:text-charcoal hover:bg-charcoal/5 transition-all">5m</button>
+            <button data-preset="900" class="px-4 py-1.5 rounded-full border border-bordergray text-[10px] font-semibold tracking-wider text-mutedgray hover:text-charcoal hover:bg-charcoal/5 transition-all">15m</button>
+            <button data-preset="1500" class="px-4 py-1.5 rounded-full border border-bordergray text-[10px] font-semibold tracking-wider text-mutedgray hover:text-charcoal hover:bg-charcoal/5 transition-all">25m</button>
+            <button data-preset="3600" class="px-4 py-1.5 rounded-full border border-bordergray text-[10px] font-semibold tracking-wider text-mutedgray hover:text-charcoal hover:bg-charcoal/5 transition-all">1h</button>
+          </div>
+
+          <!-- Controls -->
+          <div class="flex gap-3 w-full mt-2">
+            <button id="cdReset" class="flex-1 px-4 py-3 rounded-lg border border-bordergray text-charcoal hover:bg-charcoal/5 text-xs font-semibold tracking-wide transition-all active:scale-[0.97]">
+              Reset
+            </button>
+            
+            <button id="cdStart" class="flex-[2] bg-charcoal hover:bg-charcoal/90 text-white py-3 rounded-lg text-xs font-semibold tracking-wide transition-all active:scale-[0.97] flex items-center justify-center gap-2">
+              <i id="cdStartIcon" class="ph-bold ph-play"></i> <span id="cdStartText">Start Session</span>
+            </button>
+          </div>
+          
         </div>
       </div>
 
@@ -302,23 +326,20 @@
     // ===== Date Initialization =====
     const today = new Date();
     document.getElementById('dateLabel').textContent =
-      today.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+      today.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
 
     // ===== Navigation Logic =====
     const navHighlight = document.getElementById('navHighlight');
     const navBtns = document.querySelectorAll('.nav-pill');
     
     function updateNavHighlight(activeBtn) {
-      navBtns.forEach(b => b.classList.remove('text-white/90'));
-      activeBtn.classList.add('text-white/90');
       const rect = activeBtn.getBoundingClientRect();
       const parentRect = activeBtn.parentElement.getBoundingClientRect();
       
       navHighlight.style.width = `${rect.width}px`;
-      navHighlight.style.transform = `translateX(${rect.left - parentRect.left - 6}px)`;
+      navHighlight.style.transform = `translateX(${rect.left - parentRect.left - 4}px)`;
     }
 
-    // Init highlight
     setTimeout(() => updateNavHighlight(document.querySelector('.nav-pill.active')), 100);
 
     navBtns.forEach(btn => {
@@ -333,14 +354,12 @@
         if (currentScreen === targetScreen) return;
 
         currentScreen.classList.remove('active');
-        
         setTimeout(() => {
           currentScreen.style.display = 'none';
           targetScreen.style.display = 'block';
-          // Force reflow
-          void targetScreen.offsetWidth;
+          void targetScreen.offsetWidth; // Force layout
           targetScreen.classList.add('active');
-        }, 500); // Wait for fade out
+        }, 200);
       });
     });
 
@@ -352,37 +371,49 @@
     const taskBadge = document.getElementById('taskBadge');
     const clearDone = document.getElementById('clearDone');
 
-    const STORAGE_KEY = 'dayplanner_vanguard_' + today.toISOString().slice(0, 10);
-    let todos = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    let todos = JSON.parse(localStorage.getItem('dayplanner_tasks') || '[]');
 
     function save() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+      localStorage.setItem('dayplanner_tasks', JSON.stringify(todos));
     }
 
     function render() {
       todoList.innerHTML = '';
-      const remaining = todos.filter(t => !t.done).length;
-      taskBadge.textContent = remaining + (remaining === 1 ? ' task' : ' tasks');
+      const remainingTasks = todos.filter(t => !t.done).length;
+      taskBadge.textContent = remainingTasks + (remainingTasks === 1 ? ' task' : ' tasks');
 
       todos.forEach((t, i) => {
         const li = document.createElement('li');
-        li.className = `todo-item group flex items-center gap-4 p-4 rounded-[1.25rem] transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${t.done ? 'bg-transparent border border-white/5 opacity-60' : 'bg-black/20 border border-white/10 hover:bg-black/40 hover:border-white/20'}`;
+        li.className = `group flex items-center justify-between gap-3 p-3.5 rounded-lg transition-all duration-300 border ${t.done ? 'bg-transparent border-bordergray opacity-50' : 'bg-white border-bordergray hover:shadow-sm'}`;
         
+        const checkWrap = document.createElement('div');
+        checkWrap.className = 'flex items-center gap-3 flex-1';
+
         const check = document.createElement('div');
         check.className = 'checkbox-custom shrink-0 ' + (t.done ? 'checked' : '');
-        check.innerHTML = t.done ? '<i class="ph-bold ph-check text-xs"></i>' : '';
+        check.innerHTML = t.done ? '<i class="ph-bold ph-check text-[10px]"></i>' : '';
         check.addEventListener('click', () => { todos[i].done = !todos[i].done; save(); render(); });
 
         const text = document.createElement('span');
-        text.className = 'flex-1 text-[15px] transition-all duration-500 ' + (t.done ? 'text-white/40 line-through' : 'text-white/90');
+        text.className = 'text-sm font-medium transition-all ' + (t.done ? 'text-charcoal/50 line-through' : 'text-charcoal');
         text.textContent = t.text;
 
-        const del = document.createElement('button');
-        del.className = 'w-9 h-9 rounded-full flex items-center justify-center text-white/20 hover:text-white/80 hover:bg-white/10 transition-all duration-300 opacity-0 group-hover:opacity-100 shrink-0';
-        del.innerHTML = '<i class="ph ph-x"></i>';
-        del.addEventListener('click', () => { todos.splice(i, 1); save(); render(); });
+        checkWrap.append(check, text);
 
-        li.append(check, text, del);
+        const del = document.createElement('button');
+        del.className = 'w-7 h-7 rounded-md flex items-center justify-center text-mutedgray/40 hover:text-paleRedText hover:bg-paleRed transition-all opacity-0 group-hover:opacity-100 shrink-0';
+        del.innerHTML = '<i class="ph ph-trash"></i>';
+        del.addEventListener('click', () => {
+          li.style.transform = 'translateY(8px)';
+          li.style.opacity = '0';
+          setTimeout(() => {
+            todos.splice(i, 1);
+            save();
+            render();
+          }, 200);
+        });
+
+        li.append(checkWrap, del);
         todoList.appendChild(li);
       });
 
@@ -392,7 +423,7 @@
     function addTodo() {
       const text = todoInput.value.trim();
       if (!text) return;
-      todos.push({ text, done: false, time: Date.now() });
+      todos.push({ id: Date.now(), text, done: false, time: Date.now() });
       todoInput.value = '';
       save();
       render();
@@ -417,6 +448,7 @@
     const cdStartIcon = document.getElementById('cdStartIcon');
     const cdReset = document.getElementById('cdReset');
 
+    let totalSeconds = 0;
     let remaining = 0;
     let interval = null;
     let isRunning = false;
@@ -433,6 +465,18 @@
       cdSeconds.value = sec % 60;
     }
 
+    function syncFromInputs() {
+      if (isRunning) return;
+      remaining = getInputSeconds();
+      totalSeconds = remaining;
+      updateDisplay();
+      saveTimerState();
+    }
+
+    cdHours.addEventListener('input', syncFromInputs);
+    cdMinutes.addEventListener('input', syncFromInputs);
+    cdSeconds.addEventListener('input', syncFromInputs);
+
     function formatTime(s) {
       const h = Math.floor(s / 3600);
       const m = Math.floor((s % 3600) / 60);
@@ -443,14 +487,23 @@
       return String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
     }
 
+    function saveTimerState() {
+      const state = {
+        totalSeconds: totalSeconds,
+        remaining: remaining,
+        running: isRunning,
+        paused: !isRunning && remaining > 0 && remaining < totalSeconds,
+        targetTime: isRunning ? (Date.now() + remaining * 1000) : 0
+      };
+      localStorage.setItem('dayplanner_timer', JSON.stringify(state));
+    }
+
     function updateDisplay() {
       cdTime.textContent = formatTime(remaining);
       if (remaining > 0 && remaining <= 10) {
-        cdTime.classList.add('text-rose-400');
-        cdTime.classList.remove('text-white/90');
+        cdTime.className = 'py-4 text-center text-5xl md:text-7xl font-light tracking-tighter font-mono text-paleRedText leading-none';
       } else {
-        cdTime.classList.remove('text-rose-400');
-        cdTime.classList.add('text-white/90');
+        cdTime.className = 'py-4 text-center text-5xl md:text-7xl font-light tracking-tighter font-mono text-charcoal leading-none';
       }
     }
 
@@ -466,15 +519,7 @@
 
     function stop() { clearInterval(interval); interval = null; isRunning = false; }
 
-    function finish() {
-      stop();
-      remaining = 0;
-      updateDisplay();
-      cdStartText.textContent = 'Start Session';
-      cdStartIcon.className = 'ph-fill ph-play text-lg';
-      setInputsEnabled(true);
-      
-      // Haptic Beep
+    function triggerAlarmBeep() {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
         for (let i = 0; i < 3; i++) {
@@ -483,45 +528,69 @@
           osc.frequency.value = 880;
           osc.connect(gain);
           gain.connect(ctx.destination);
-          gain.gain.setValueAtTime(0.2, ctx.currentTime + i * 0.5);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.5 + 0.4);
-          osc.start(ctx.currentTime + i * 0.5);
-          osc.stop(ctx.currentTime + i * 0.5 + 0.4);
+          gain.gain.setValueAtTime(0.15, ctx.currentTime + i * 0.4);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.4 + 0.3);
+          osc.start(ctx.currentTime + i * 0.4);
+          osc.stop(ctx.currentTime + i * 0.4 + 0.3);
         }
       } catch (e) {}
+    }
+
+    function finish() {
+      stop();
+      triggerAlarmBeep();
+      remaining = 0;
+      updateDisplay();
+      cdStartText.textContent = 'Start Session';
+      cdStartIcon.className = 'ph-bold ph-play';
+      setInputsEnabled(true);
+      saveTimerState();
+    }
+
+    function startTimer(isResume = false) {
+      if (isRunning) return;
+      if (!isResume && remaining <= 0) {
+        remaining = getInputSeconds();
+        totalSeconds = remaining;
+        if (remaining <= 0) return;
+      }
+      isRunning = true;
+      setInputsEnabled(false);
+      cdStartText.textContent = 'Pause';
+      cdStartIcon.className = 'ph-bold ph-pause';
+      saveTimerState();
+
+      interval = setInterval(() => {
+        remaining--;
+        updateDisplay();
+        saveTimerState();
+        if (remaining <= 0) {
+          finish();
+        }
+      }, 1000);
     }
 
     cdStart.addEventListener('click', () => {
       if (isRunning) {
         stop();
         cdStartText.textContent = 'Resume';
-        cdStartIcon.className = 'ph-fill ph-play text-lg';
+        cdStartIcon.className = 'ph-bold ph-play';
         setInputsEnabled(false);
+        saveTimerState();
       } else {
-        if (remaining <= 0) {
-          remaining = getInputSeconds();
-          if (remaining <= 0) return;
-        }
-        isRunning = true;
-        setInputsEnabled(false);
-        cdStartText.textContent = 'Pause';
-        cdStartIcon.className = 'ph-fill ph-pause text-lg';
-        
-        interval = setInterval(() => {
-          remaining--;
-          updateDisplay();
-          if (remaining <= 0) finish();
-        }, 1000);
+        startTimer(false);
       }
     });
 
     cdReset.addEventListener('click', () => {
       stop();
       remaining = getInputSeconds();
+      totalSeconds = remaining;
       updateDisplay();
       cdStartText.textContent = 'Start Session';
-      cdStartIcon.className = 'ph-fill ph-play text-lg';
+      cdStartIcon.className = 'ph-bold ph-play';
       setInputsEnabled(true);
+      saveTimerState();
     });
 
     document.querySelectorAll('.cd-presets button').forEach(btn => {
@@ -529,19 +598,54 @@
         if (isRunning) return;
         setInputsFromSeconds(parseInt(btn.dataset.preset));
         remaining = parseInt(btn.dataset.preset);
+        totalSeconds = remaining;
         updateDisplay();
+        saveTimerState();
       });
     });
 
+    function loadTimerState() {
+      const stateStr = localStorage.getItem('dayplanner_timer');
+      if (!stateStr) {
+        syncFromInputs();
+        return;
+      }
+      const state = JSON.parse(stateStr);
+      totalSeconds = state.totalSeconds;
+      setInputsFromSeconds(totalSeconds);
+      
+      if (state.running) {
+        const msLeft = state.targetTime - Date.now();
+        remaining = Math.max(0, Math.ceil(msLeft / 1000));
+        if (remaining > 0) {
+          startTimer(true);
+        } else {
+          remaining = 0;
+          updateDisplay();
+          finish();
+        }
+      } else {
+        remaining = state.remaining;
+        updateDisplay();
+        if (state.paused) {
+          isRunning = false;
+          setInputsEnabled(false);
+          cdStartText.textContent = 'Resume';
+          cdStartIcon.className = 'ph-bold ph-play';
+        }
+      }
+    }
+
     remaining = getInputSeconds();
+    totalSeconds = remaining;
     updateDisplay();
+    loadTimerState();
 
     // Window Resize Nav Update
     window.addEventListener('resize', () => {
       const activeBtn = document.querySelector('.nav-pill.active');
       if (activeBtn) updateNavHighlight(activeBtn);
     });
-
   </script>
 </body>
 </html>

@@ -17,7 +17,12 @@ function createWindow () {
   })
 
   // Tải file main.html của ứng dụng.
-  win.loadFile('main.html')
+  win.loadFile('layout.html')
+
+  // Phóng to toàn màn hình (maximize) nếu chạy trên Windows
+  if (process.platform === 'win32') {
+    win.maximize()
+  }
 }
 
 // Khởi tạo app khi Electron đã sẵn sàng

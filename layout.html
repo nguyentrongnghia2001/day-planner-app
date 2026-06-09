@@ -55,7 +55,6 @@
     body.dock-open #app-frame {
       transform: scale(0.97) translateY(-8px);
       opacity: 0.4;
-      border-radius: 2rem;
       box-shadow: 0 40px 100px rgba(0,0,0,0.8);
       pointer-events: none;
     }
@@ -107,10 +106,10 @@
       height: 60px;
       overflow: hidden;
       
-      /* Position via JS center anchor */
+      /* Position via JS center anchor - Initial top-left corner */
       transform: translate(-50%, -50%);
-      left: 50%;
-      top: calc(100dvh - 62px);
+      left: 46px;
+      top: 46px;
       cursor: grab;
       touch-action: none; /* Prevent scroll on touch devices during drag */
     }
@@ -314,19 +313,19 @@
         
         <button class="dock-btn active" data-src="index.html">
           <i class="ph-light ph-circles-four icon"></i>
-          <span>Flux</span>
+          <span>Cyber Glass</span>
         </button>
         <button class="dock-btn" data-src="index2.html">
           <i class="ph-light ph-squares-four icon"></i>
-          <span>Clean</span>
+          <span>Swiss Brutalist</span>
         </button>
         <button class="dock-btn" data-src="index3.html">
           <i class="ph-light ph-sparkle icon"></i>
-          <span>Vanguard</span>
+          <span>Minimal Editorial</span>
         </button>
         <button class="dock-btn" data-src="index4.html">
           <i class="ph-light ph-cube icon"></i>
-          <span>Minimal</span>
+          <span>Tactical CRT</span>
         </button>
       </div>
 
@@ -341,8 +340,8 @@
     const buttons = document.querySelectorAll('.dock-btn');
     const highlight = document.getElementById('dockHighlight');
 
-    let currentLeft = parseFloat(dockOuter.style.left) || window.innerWidth / 2;
-    let currentTop = parseFloat(dockOuter.style.top) || window.innerHeight - 62;
+    let currentLeft = parseFloat(dockOuter.style.left) || 46;
+    let currentTop = parseFloat(dockOuter.style.top) || 46;
 
     const dockItems = document.querySelector('.dock-items');
 

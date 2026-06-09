@@ -7,23 +7,28 @@
   <meta name="description" content="A premium, cyber-minimalist task management and high-precision countdown timer tool.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
   <style>
     :root {
-      --bg: #08090d;
-      --panel-bg: rgba(18, 20, 29, 0.65);
-      --panel-border: rgba(255, 255, 255, 0.05);
-      --accent: hsla(250, 85%, 65%, 1);
-      --accent-hover: hsla(250, 85%, 70%, 1);
+      --bg: #050505;
+      --card-bg: rgba(10, 10, 12, 0.45);
+      --card-inner-bg: rgba(15, 15, 20, 0.35);
+      --border-outer: rgba(255, 255, 255, 0.05);
+      --border-inner: rgba(255, 255, 255, 0.08);
+      --accent: hsla(260, 85%, 65%, 1);
+      --accent-hover: hsla(260, 85%, 72%, 1);
       --accent-glow: rgba(139, 92, 246, 0.25);
       --text-main: #f8fafc;
       --text-sub: #94a3b8;
       --text-muted: #475569;
-      --success: hsla(160, 80%, 40%, 1);
+      --success: hsla(160, 80%, 45%, 1);
+      --success-glow: rgba(16, 185, 129, 0.2);
       --warning: hsla(35, 90%, 55%, 1);
       --danger: hsla(350, 85%, 55%, 1);
-      --font-sans: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-sans: 'Plus Jakarta Sans', sans-serif;
       --font-mono: 'JetBrains Mono', monospace;
+      --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
     }
 
     * {
@@ -33,41 +38,75 @@
       font-family: var(--font-sans);
     }
 
-    body {
+    *:focus, *:active {
+      outline: none !important;
+    }
+
+    button:focus-visible {
+      box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent) !important;
+    }
+
+    html, body {
       background-color: var(--bg);
+      color: var(--text-main);
+      width: 100%;
+      min-height: 100dvh;
+    }
+
+    body {
       background-image: 
         radial-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-      background-size: 24px 24px;
-      color: var(--text-main);
-      min-height: 100dvh;
+      background-size: 32px 32px;
       display: flex;
       justify-content: center;
       align-items: center;
       position: relative;
       overflow-x: hidden;
-      padding: 20px;
+      padding: 24px;
+    }
+
+    /* Style global scrollbars for dark cyber style */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 99px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--accent);
     }
 
     /* Ambient background glow blobs */
     .glow-blob {
       position: absolute;
-      width: 400px;
-      height: 400px;
+      width: 500px;
+      height: 500px;
       border-radius: 50%;
       pointer-events: none;
       z-index: 0;
-      filter: blur(80px);
-      opacity: 0.12;
+      filter: blur(100px);
+      opacity: 0.08;
+      animation: float 20s infinite alternate var(--ease-spring);
     }
     .glow-blob-1 {
-      top: 10%;
-      left: calc(50% - 350px);
+      top: -10%;
+      left: calc(50% - 400px);
       background: var(--accent);
     }
     .glow-blob-2 {
-      bottom: 15%;
-      right: calc(50% - 350px);
+      bottom: -10%;
+      right: calc(50% - 400px);
       background: var(--success);
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0) scale(1); }
+      100% { transform: translateY(30px) scale(1.1); }
     }
 
     /* Accessibility Skip Link */
@@ -77,10 +116,10 @@
       left: 24px;
       background: var(--accent);
       color: #fff;
-      padding: 10px 16px;
-      border-radius: 8px;
+      padding: 12px 20px;
+      border-radius: 12px;
       z-index: 100;
-      transition: top 0.2s ease;
+      transition: top 0.3s var(--ease-spring);
       text-decoration: none;
       font-weight: 600;
       font-size: 14px;
@@ -89,22 +128,31 @@
       top: 24px;
     }
 
-    /* Main Card Frame */
-    .app {
+    /* Double-Bezel Frame */
+    .bezel-outer {
       width: 100%;
       max-width: 480px;
-      padding: 32px 28px;
-      background: var(--panel-bg);
-      border: 1px solid var(--panel-border);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-outer);
+      border-radius: 2.5rem;
+      padding: 0.5rem;
       box-shadow: 
-        0 8px 32px rgba(0, 0, 0, 0.4), 
-        0 1px 3px rgba(255, 255, 255, 0.05),
-        inset 0 1px 1px rgba(255, 255, 255, 0.03);
+        0 40px 80px rgba(0, 0, 0, 0.7),
+        inset 0 1px 1px rgba(255, 255, 255, 0.05);
       position: relative;
       z-index: 1;
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+    }
+
+    .bezel-inner {
+      background: var(--card-bg);
+      border: 1px solid var(--border-inner);
+      border-radius: calc(2.5rem - 0.5rem);
+      padding: 36px 32px;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.08);
+      position: relative;
+      overflow: hidden;
     }
 
     /* Brand Header */
@@ -112,27 +160,32 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 24px;
-      padding-bottom: 12px;
+      margin-bottom: 28px;
+      padding-bottom: 16px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.04);
     }
     .brand-logo {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.2em;
       color: var(--text-sub);
     }
     .accent-icon {
       color: var(--accent);
-      filter: drop-shadow(0 0 4px var(--accent-glow));
+      filter: drop-shadow(0 0 8px var(--accent-glow));
+      font-size: 18px;
     }
     .status-indicator {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
+      background: rgba(16, 185, 129, 0.06);
+      padding: 4px 10px;
+      border-radius: 9999px;
+      border: 1px solid rgba(16, 185, 129, 0.15);
     }
     .pulse-dot {
       width: 6px;
@@ -143,44 +196,45 @@
       animation: status-pulse 2s infinite;
     }
     @keyframes status-pulse {
-      0%, 100% { opacity: 0.5; }
+      0%, 100% { opacity: 0.6; }
       50% { opacity: 1; }
     }
     .status-text {
       font-size: 9px;
-      font-weight: 600;
-      letter-spacing: 0.05em;
-      color: var(--text-muted);
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--success);
     }
 
-    /* Segmented Navigation */
+    /* Fluid Island Navigation */
     .nav {
       display: flex;
       gap: 6px;
-      margin-bottom: 28px;
-      background: rgba(255, 255, 255, 0.02);
+      margin-bottom: 32px;
+      background: rgba(0, 0, 0, 0.25);
       border: 1px solid rgba(255, 255, 255, 0.04);
-      border-radius: 14px;
-      padding: 4px;
+      border-radius: 9999px;
+      padding: 6px;
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.5);
     }
     .nav button {
       flex: 1;
-      padding: 10px 14px;
+      padding: 12px 18px;
       border: none;
-      border-radius: 10px;
+      border-radius: 9999px;
       background: transparent;
       color: var(--text-sub);
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      transition: all 0.5s var(--ease-spring);
       outline: none;
     }
     .nav button.active {
-      background: rgba(255, 255, 255, 0.07);
+      background: rgba(255, 255, 255, 0.08);
       color: var(--text-main);
       box-shadow: 
-        0 4px 12px rgba(0, 0, 0, 0.15),
+        0 4px 12px rgba(0, 0, 0, 0.3),
         inset 0 1px 0 rgba(255, 255, 255, 0.05);
       border: 1px solid rgba(255, 255, 255, 0.05);
     }
@@ -190,105 +244,107 @@
     }
     .nav button:focus-visible {
       outline: 2px solid var(--accent);
-      outline-offset: -2px;
     }
 
     /* Screens */
     .screen {
       display: none;
-      animation: screen-fade-in 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: all 0.6s var(--ease-spring);
     }
     .screen.active {
       display: block;
-    }
-    @keyframes screen-fade-in {
-      from {
-        opacity: 0;
-        transform: translateY(4px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+      opacity: 1;
+      transform: translateY(0);
     }
 
     /* Todo Screen Styles */
     .todo-header {
-      font-size: 20px;
-      font-weight: 700;
-      margin-bottom: 20px;
+      font-size: 24px;
+      font-weight: 600;
+      margin-bottom: 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.03em;
     }
     .todo-header span {
       background: rgba(139, 92, 246, 0.1);
       color: rgb(167, 139, 250);
-      padding: 2px 10px;
+      padding: 4px 12px;
       border-radius: 9999px;
       font-size: 12px;
       font-weight: 600;
       border: 1px solid rgba(139, 92, 246, 0.15);
-      min-width: 28px;
-      text-align: center;
       font-family: var(--font-mono);
     }
     .todo-input {
       display: flex;
-      gap: 8px;
-      margin-bottom: 20px;
-      background: rgba(255, 255, 255, 0.02);
-      border: 1px solid rgba(255, 255, 255, 0.05);
-      border-radius: 12px;
-      padding: 4px;
-      transition: all 0.25s;
+      gap: 12px;
+      margin-bottom: 24px;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      border-radius: 16px;
+      padding: 6px;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.4);
+      transition: all 0.4s var(--ease-spring);
     }
     .todo-input:focus-within {
       border-color: rgba(139, 92, 246, 0.4);
-      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
-      background: rgba(255, 255, 255, 0.04);
+      box-shadow: 
+        inset 0 2px 8px rgba(0, 0, 0, 0.4),
+        0 0 0 3px rgba(139, 92, 246, 0.15);
+      background: rgba(0, 0, 0, 0.3);
     }
     .todo-input input {
       flex: 1;
-      padding: 10px 12px;
+      padding: 12px 14px;
       border: none;
       background: transparent;
       color: var(--text-main);
-      font-size: 14px;
+      font-size: 15px;
       outline: none;
     }
     .todo-input input::placeholder {
       color: var(--text-muted);
     }
+    
+    /* Button in Button CTA */
     .todo-input button {
-      width: 38px;
-      height: 38px;
+      width: 44px;
+      height: 44px;
       border: none;
-      border-radius: 9px;
+      border-radius: 12px;
       background: var(--accent);
       color: #fff;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: all 0.2s;
+      transition: all 0.4s var(--ease-spring);
+      box-shadow: 0 4px 12px rgba(139, 92, 246, 0.2);
     }
     .todo-input button:hover {
       background: var(--accent-hover);
-      transform: translateY(-1px);
+      transform: translateY(-1px) scale(1.02);
+      box-shadow: 0 6px 16px rgba(139, 92, 246, 0.35);
     }
     .todo-input button:active {
-      transform: translateY(1px) scale(0.95);
+      transform: translateY(1px) scale(0.96);
     }
+    .todo-input button i {
+      font-size: 18px;
+    }
+
     .todo-list {
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
       max-height: 280px;
       overflow-y: auto;
-      padding-right: 2px;
+      padding-right: 4px;
     }
     .todo-list::-webkit-scrollbar {
       width: 4px;
@@ -297,90 +353,89 @@
       background: transparent;
     }
     .todo-list::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 99px;
     }
+    .todo-list::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
     .todo-list li {
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding: 12px 14px;
-      background: rgba(255, 255, 255, 0.02);
-      border: 1px solid rgba(255, 255, 255, 0.04);
-      border-radius: 12px;
-      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-      animation: item-reveal 0.2s ease-out forwards;
+      gap: 14px;
+      padding: 14px 18px;
+      background: rgba(255, 255, 255, 0.01);
+      border: 1px solid rgba(255, 255, 255, 0.03);
+      border-radius: 16px;
+      transition: all 0.4s var(--ease-spring);
+      animation: item-reveal 0.4s var(--ease-spring) forwards;
     }
     @keyframes item-reveal {
-      from {
-        opacity: 0;
-        transform: translateY(6px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
     }
     .todo-list li:hover {
-      background: rgba(255, 255, 255, 0.04);
-      border-color: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.03);
+      border-color: rgba(255, 255, 255, 0.07);
       transform: translateY(-1px);
     }
     .todo-list li .check {
-      width: 20px;
-      height: 20px;
-      border-radius: 6px;
-      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      border: 1.5px solid rgba(255, 255, 255, 0.15);
       background: transparent;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: all 0.2s;
+      transition: all 0.3s var(--ease-spring);
       flex-shrink: 0;
     }
     .todo-list li .check:hover {
       border-color: var(--accent);
-      background: rgba(139, 92, 246, 0.1);
+      background: rgba(139, 92, 246, 0.08);
     }
     .todo-list li .check.done {
       background: var(--success);
       border-color: var(--success);
-      box-shadow: 0 0 8px rgba(16, 185, 129, 0.2);
+      box-shadow: 0 0 12px var(--success-glow);
     }
-    .todo-list li .check.done svg {
-      stroke: #fff;
-      width: 12px;
-      height: 12px;
+    .todo-list li .check.done i {
+      color: #fff;
+      font-size: 14px;
+      font-weight: bold;
     }
     .todo-list li .text {
       flex: 1;
       font-size: 14px;
       color: var(--text-main);
       word-break: break-word;
-      transition: all 0.2s;
-      line-height: 1.4;
+      transition: all 0.3s;
+      line-height: 1.5;
+      font-weight: 500;
     }
     .todo-list li .text.done {
       text-decoration: line-through;
       text-decoration-color: rgba(255, 255, 255, 0.15);
       color: var(--text-sub);
-      opacity: 0.65;
+      opacity: 0.5;
     }
     .todo-list li .del {
-      width: 28px;
-      height: 28px;
+      width: 32px;
+      height: 32px;
       border: none;
-      border-radius: 6px;
+      border-radius: 8px;
       background: transparent;
-      color: var(--text-sub);
+      color: var(--text-muted);
       cursor: pointer;
-      transition: all 0.2s;
+      transition: all 0.3s var(--ease-spring);
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      opacity: 0.5;
+      opacity: 0;
     }
     .todo-list li:hover .del {
       opacity: 1;
@@ -390,97 +445,97 @@
       color: var(--danger);
       transform: scale(1.05);
     }
-    .todo-list li .del svg {
-      width: 14px;
-      height: 14px;
+    .todo-list li .del i {
+      font-size: 16px;
     }
 
     /* Empty State */
     .empty {
       text-align: center;
       color: var(--text-muted);
-      padding: 40px 0;
+      padding: 48px 0;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 12px;
+      gap: 16px;
     }
     .empty-icon {
-      color: rgba(255, 255, 255, 0.03);
-      filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.05));
-      margin-bottom: 4px;
+      color: rgba(255, 255, 255, 0.02);
+      filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.05));
+      font-size: 48px;
     }
     .empty-title {
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 600;
       color: var(--text-sub);
     }
     .empty-desc {
       font-size: 13px;
       color: var(--text-muted);
-      max-width: 220px;
-      line-height: 1.4;
+      max-width: 240px;
+      line-height: 1.5;
     }
 
     /* Countdown Panel & HUD */
     .cd-title {
-      font-size: 20px;
-      font-weight: 700;
-      margin-bottom: 20px;
-      letter-spacing: -0.02em;
+      font-size: 24px;
+      font-weight: 600;
+      margin-bottom: 24px;
+      letter-spacing: -0.03em;
     }
     .cd-panel {
-      background: radial-gradient(100% 100% at 50% 0%, rgba(255, 255, 255, 0.02) 0%, rgba(255, 255, 255, 0) 100%), rgba(255, 255, 255, 0.01);
-      border: 1px solid rgba(255, 255, 255, 0.04);
-      border-radius: 20px;
-      padding: 32px 20px;
+      background: radial-gradient(100% 100% at 50% 0%, rgba(255, 255, 255, 0.01) 0%, rgba(255, 255, 255, 0) 100%), rgba(255, 255, 255, 0.005);
+      border: 1px solid rgba(255, 255, 255, 0.03);
+      border-radius: 24px;
+      padding: 40px 24px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      margin-bottom: 24px;
+      margin-bottom: 28px;
       box-shadow: 
-        inset 0 1px 0 rgba(255, 255, 255, 0.05),
-        0 4px 20px rgba(0, 0, 0, 0.15);
+        inset 0 1px 0 rgba(255, 255, 255, 0.04),
+        0 8px 32px rgba(0, 0, 0, 0.3);
     }
     .cd-display {
-      font-size: 56px;
-      font-weight: 500;
+      font-size: 64px;
+      font-weight: 400;
       font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
       text-align: center;
-      letter-spacing: -0.01em;
+      letter-spacing: -0.02em;
       color: var(--accent);
-      text-shadow: 0 0 16px var(--accent-glow);
-      transition: all 0.3s;
-      line-height: 1.1;
+      text-shadow: 0 0 20px var(--accent-glow);
+      transition: all 0.5s var(--ease-spring);
+      line-height: 1.05;
     }
     .cd-display.warning {
       color: var(--warning);
-      text-shadow: 0 0 16px rgba(245, 158, 11, 0.25);
+      text-shadow: 0 0 20px rgba(245, 158, 11, 0.25);
     }
     .cd-display.danger {
       color: var(--danger);
-      text-shadow: 0 0 20px rgba(239, 68, 68, 0.45);
-      animation: cd-pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+      text-shadow: 0 0 24px rgba(239, 68, 68, 0.45);
+      animation: cd-pulse 1s var(--ease-spring) infinite;
     }
     @keyframes cd-pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.85; transform: scale(1.02); }
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.02); }
     }
     .cd-progress-track {
       width: 100%;
-      height: 4px;
-      background: rgba(255, 255, 255, 0.05);
-      border-radius: 9999px;
-      margin-top: 24px;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 99px;
+      margin-top: 32px;
       overflow: hidden;
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.5);
     }
     .cd-progress-bar {
       width: 100%;
       height: 100%;
       background: var(--accent);
-      border-radius: 9999px;
+      border-radius: 99px;
       transition: width 1s linear, background-color 0.3s;
     }
     .cd-progress-bar.warning {
@@ -494,30 +549,30 @@
     .cd-setters {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 24px;
+      gap: 12px;
+      margin-bottom: 28px;
     }
     .cd-setters div {
       display: flex;
       flex-direction: column;
       align-items: center;
-      background: rgba(255, 255, 255, 0.02);
-      border: 1px solid rgba(255, 255, 255, 0.04);
-      border-radius: 14px;
-      padding: 10px;
-      transition: all 0.25s;
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.03);
+      border-radius: 16px;
+      padding: 12px;
+      transition: all 0.4s var(--ease-spring);
     }
     .cd-setters div:focus-within {
       border-color: rgba(139, 92, 246, 0.3);
-      background: rgba(255, 255, 255, 0.04);
+      background: rgba(0, 0, 0, 0.3);
     }
     .cd-setters label {
-      font-size: 10px;
+      font-size: 9px;
       color: var(--text-sub);
       text-transform: uppercase;
       font-weight: 700;
-      letter-spacing: 0.08em;
-      margin-bottom: 6px;
+      letter-spacing: 0.1em;
+      margin-bottom: 8px;
     }
     .cd-setters input {
       width: 100%;
@@ -527,7 +582,7 @@
       background: transparent;
       color: var(--text-main);
       font-family: var(--font-mono);
-      font-size: 22px;
+      font-size: 24px;
       font-weight: 500;
       outline: none;
     }
@@ -540,72 +595,148 @@
       -moz-appearance: textfield;
     }
 
-    /* Control Buttons */
+    /* Double Bezel Controls (Button-in-Button) */
     .cd-btns {
       display: flex;
-      gap: 8px;
+      gap: 12px;
     }
     .cd-btns button {
       flex: 1;
-      padding: 12px;
+      padding: 14px 18px;
       border: 1px solid transparent;
-      border-radius: 12px;
+      border-radius: 16px;
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      transition: all 0.4s var(--ease-spring);
       outline: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
     }
     .cd-btns button:focus-visible {
       outline: 2px solid var(--accent);
-      outline-offset: 2px;
     }
+    
     .cd-start {
-      background: var(--accent);
-      color: #fff;
-      box-shadow: 0 4px 12px rgba(139, 92, 246, 0.15);
+      background: var(--text-main);
+      color: var(--bg);
+      box-shadow: 0 8px 20px rgba(255, 255, 255, 0.05);
+      position: relative;
     }
     .cd-start:hover:not(:disabled) {
-      background: var(--accent-hover);
+      background: #fff;
       transform: translateY(-1px);
-      box-shadow: 0 6px 16px rgba(139, 92, 246, 0.25);
+      box-shadow: 0 12px 24px rgba(255, 255, 255, 0.1);
     }
     .cd-start:active:not(:disabled) {
-      transform: translateY(1px) scale(0.98);
+      transform: translateY(1px) scale(0.97);
     }
     .cd-pause {
-      background: rgba(245, 158, 11, 0.1);
+      background: rgba(245, 158, 11, 0.08);
       color: var(--warning);
-      border-color: rgba(245, 158, 11, 0.2) !important;
+      border: 1px solid rgba(245, 158, 11, 0.15) !important;
     }
     .cd-pause:hover:not(:disabled) {
-      background: rgba(245, 158, 11, 0.18);
+      background: rgba(245, 158, 11, 0.15);
       transform: translateY(-1px);
     }
     .cd-pause:active:not(:disabled) {
-      transform: translateY(1px) scale(0.98);
+      transform: translateY(1px) scale(0.97);
     }
     .cd-reset {
-      background: rgba(255, 255, 255, 0.03);
+      background: rgba(255, 255, 255, 0.02);
       color: var(--text-sub);
-      border-color: rgba(255, 255, 255, 0.05) !important;
+      border: 1px solid rgba(255, 255, 255, 0.04) !important;
     }
     .cd-reset:hover:not(:disabled) {
-      background: rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.05);
       color: var(--text-main);
       transform: translateY(-1px);
     }
     .cd-reset:active:not(:disabled) {
-      transform: translateY(1px) scale(0.98);
+      transform: translateY(1px) scale(0.97);
     }
     .cd-btns button:disabled {
-      opacity: 0.25;
+      opacity: 0.2;
       cursor: not-allowed;
       transform: none !important;
       box-shadow: none !important;
-      background: rgba(255, 255, 255, 0.01);
+      background: rgba(255, 255, 255, 0.005);
       color: var(--text-muted);
-      border-color: rgba(255, 255, 255, 0.02) !important;
+      border: 1px solid rgba(255, 255, 255, 0.01) !important;
+    }
+
+    /* ── Mobile Responsive Adjustments ── */
+    @media (max-width: 480px) {
+      body {
+        padding: 16px 12px;
+      }
+      .bezel-outer {
+        border-radius: 2rem;
+        padding: 0.35rem;
+      }
+      .bezel-inner {
+        border-radius: calc(2rem - 0.35rem);
+        padding: 24px 20px;
+      }
+      .todo-header {
+        font-size: 20px;
+        margin-bottom: 20px;
+      }
+      .todo-input {
+        gap: 8px;
+        margin-bottom: 20px;
+      }
+      .todo-input input {
+        padding: 10px 8px;
+        font-size: 14px;
+      }
+      .todo-input button {
+        width: 38px;
+        height: 38px;
+      }
+      .todo-list li {
+        padding: 10px 12px;
+        gap: 10px;
+        border-radius: 12px;
+      }
+      .todo-list li .text {
+        font-size: 13px;
+      }
+      .cd-title {
+        font-size: 20px;
+        margin-bottom: 20px;
+      }
+      .cd-panel {
+        padding: 28px 16px;
+        margin-bottom: 20px;
+        border-radius: 16px;
+      }
+      .cd-display {
+        font-size: 44px;
+      }
+      .cd-setters {
+        gap: 8px;
+        margin-bottom: 20px;
+      }
+      .cd-setters div {
+        padding: 10px 8px;
+        border-radius: 12px;
+      }
+      .cd-setters input {
+        font-size: 18px;
+      }
+      .cd-btns {
+        flex-direction: column;
+        gap: 10px;
+      }
+      .cd-btns button {
+        padding: 12px;
+        font-size: 13px;
+        border-radius: 12px;
+      }
     }
   </style>
 </head>
@@ -616,76 +747,78 @@
   <div class="glow-blob glow-blob-1"></div>
   <div class="glow-blob glow-blob-2"></div>
 
-  <main class="app" id="main-content">
-    <!-- Brand Header -->
-    <header class="app-brand">
-      <div class="brand-logo">
-        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="accent-icon"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-        <span>FLUX // CHRONOS</span>
-      </div>
-      <div class="status-indicator">
-        <span class="pulse-dot"></span>
-        <span class="status-text">ONLINE</span>
-      </div>
-    </header>
-
-    <nav class="nav">
-      <button class="active" data-screen="todo">Todo</button>
-      <button data-screen="countdown">Countdown</button>
-    </nav>
-
-    <!-- Screen 1: Todo -->
-    <section class="screen active" id="screen-todo">
-      <div class="todo-header">
-        Today's Tasks
-        <span id="task-count">0</span>
-      </div>
-      <div class="todo-input">
-        <input id="todo-input" placeholder="Add a task..." autofocus>
-        <button id="todo-add" aria-label="Add task">
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-        </button>
-      </div>
-      <ul class="todo-list" id="todo-list"></ul>
-      <div class="empty" id="empty-state">
-        <svg class="empty-icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-        <div class="empty-title">No tasks yet</div>
-        <div class="empty-desc">Create your first task above to start tracking your day.</div>
-      </div>
-    </section>
-
-    <!-- Screen 2: Countdown -->
-    <section class="screen" id="screen-countdown">
-      <div class="cd-title">Countdown Timer</div>
-      
-      <div class="cd-panel">
-        <div class="cd-display" id="cd-display">00:00:00</div>
-        <div class="cd-progress-track">
-          <div class="cd-progress-bar" id="cd-progress-bar"></div>
+  <main class="bezel-outer" id="main-content">
+    <div class="bezel-inner">
+      <!-- Brand Header -->
+      <header class="app-brand">
+        <div class="brand-logo">
+          <i class="ph-fill ph-hourglass-simple accent-icon"></i>
+          <span>FLUX // CHRONOS</span>
         </div>
-      </div>
+        <div class="status-indicator">
+          <span class="pulse-dot"></span>
+          <span class="status-text">ONLINE</span>
+        </div>
+      </header>
 
-      <div class="cd-setters">
-        <div>
-          <label for="cd-hours">Hours</label>
-          <input type="number" id="cd-hours" min="0" max="99" value="0">
+      <nav class="nav">
+        <button class="active" data-screen="todo">Todo</button>
+        <button data-screen="countdown">Countdown</button>
+      </nav>
+
+      <!-- Screen 1: Todo -->
+      <section class="screen active" id="screen-todo">
+        <div class="todo-header">
+          Today's Tasks
+          <span id="task-count">0</span>
         </div>
-        <div>
-          <label for="cd-minutes">Minutes</label>
-          <input type="number" id="cd-minutes" min="0" max="59" value="5">
+        <div class="todo-input">
+          <input id="todo-input" placeholder="Add a task..." autofocus>
+          <button id="todo-add" aria-label="Add task">
+            <i class="ph-bold ph-plus"></i>
+          </button>
         </div>
-        <div>
-          <label for="cd-seconds">Seconds</label>
-          <input type="number" id="cd-seconds" min="0" max="59" value="0">
+        <ul class="todo-list" id="todo-list"></ul>
+        <div class="empty" id="empty-state">
+          <i class="ph-light ph-folder-open empty-icon"></i>
+          <div class="empty-title">Clear Horizon</div>
+          <div class="empty-desc">No tasks active. Create a task above to schedule your trajectory.</div>
         </div>
-      </div>
-      
-      <div class="cd-btns">
-        <button class="cd-start" id="cd-start">Start</button>
-        <button class="cd-pause" id="cd-pause" disabled>Pause</button>
-        <button class="cd-reset" id="cd-reset">Reset</button>
-      </div>
-    </section>
+      </section>
+
+      <!-- Screen 2: Countdown -->
+      <section class="screen" id="screen-countdown">
+        <div class="cd-title">Countdown Timer</div>
+        
+        <div class="cd-panel">
+          <div class="cd-display" id="cd-display">00:00:00</div>
+          <div class="cd-progress-track">
+            <div class="cd-progress-bar" id="cd-progress-bar"></div>
+          </div>
+        </div>
+
+        <div class="cd-setters">
+          <div>
+            <label for="cd-hours">Hours</label>
+            <input type="number" id="cd-hours" min="0" max="99" value="0">
+          </div>
+          <div>
+            <label for="cd-minutes">Minutes</label>
+            <input type="number" id="cd-minutes" min="0" max="59" value="5">
+          </div>
+          <div>
+            <label for="cd-seconds">Seconds</label>
+            <input type="number" id="cd-seconds" min="0" max="59" value="0">
+          </div>
+        </div>
+        
+        <div class="cd-btns">
+          <button class="cd-start" id="cd-start"><i class="ph-fill ph-play"></i> Start</button>
+          <button class="cd-pause" id="cd-pause" disabled><i class="ph-fill ph-pause"></i> Pause</button>
+          <button class="cd-reset" id="cd-reset"><i class="ph ph-arrow-counter-clockwise"></i> Reset</button>
+        </div>
+      </section>
+    </div>
   </main>
 
   <script>
@@ -693,9 +826,19 @@
     document.querySelectorAll('.nav button').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.screen').forEach(s => {
+          s.classList.remove('active');
+          setTimeout(() => { s.style.display = 'none'; }, 200);
+        });
+        
         btn.classList.add('active');
-        document.getElementById('screen-' + btn.dataset.screen).classList.add('active');
+        const targetScreen = document.getElementById('screen-' + btn.dataset.screen);
+        setTimeout(() => {
+          targetScreen.style.display = 'block';
+          // Force layout calculation
+          void targetScreen.offsetWidth;
+          targetScreen.classList.add('active');
+        }, 200);
       });
     });
 
@@ -706,10 +849,10 @@
     const emptyState = document.getElementById('empty-state');
     const taskCount = document.getElementById('task-count');
 
-    let tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+    let tasks = JSON.parse(localStorage.getItem('dayplanner_tasks') || '[]');
 
     function save() {
-      localStorage.setItem('tasks', JSON.stringify(tasks));
+      localStorage.setItem('dayplanner_tasks', JSON.stringify(tasks));
     }
 
     function render() {
@@ -720,7 +863,7 @@
         const check = document.createElement('div');
         check.className = 'check' + (t.done ? ' done' : '');
         if (t.done) {
-          check.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+          check.innerHTML = `<i class="ph-bold ph-check"></i>`;
         }
         
         const text = document.createElement('span');
@@ -730,10 +873,24 @@
         const del = document.createElement('button');
         del.className = 'del';
         del.ariaLabel = 'Delete task';
-        del.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></polyline><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>`;
+        del.innerHTML = `<i class="ph-bold ph-x"></i>`;
         
-        del.addEventListener('click', () => { tasks.splice(i, 1); save(); render(); });
-        check.addEventListener('click', () => { tasks[i].done = !tasks[i].done; save(); render(); });
+        del.addEventListener('click', () => { 
+          li.style.opacity = '0';
+          li.style.transform = 'translateY(10px)';
+          setTimeout(() => {
+            tasks.splice(i, 1); 
+            save(); 
+            render(); 
+          }, 300);
+        });
+        
+        check.addEventListener('click', () => { 
+          tasks[i].done = !tasks[i].done; 
+          save(); 
+          render(); 
+        });
+        
         li.append(check, text, del);
         todoList.appendChild(li);
       });
@@ -744,7 +901,7 @@
     function addTask() {
       const text = todoInput.value.trim();
       if (!text) return;
-      tasks.push({ text, done: false });
+      tasks.push({ id: Date.now(), text, done: false, time: Date.now() });
       save();
       render();
       todoInput.value = '';
@@ -776,11 +933,37 @@
            + parseInt(cdSeconds.value || '0');
     }
 
+    function setInputsFromSeconds(sec) {
+      if (sec < 0) sec = 0;
+      cdHours.value = Math.floor(sec / 3600) || '';
+      cdMinutes.value = Math.floor((sec % 3600) / 60) || '';
+      cdSeconds.value = sec % 60 || '';
+    }
+
+    function syncFromInputs() {
+      if (interval) return;
+      remaining = getInputSeconds();
+      totalSeconds = remaining;
+      updateDisplay();
+      saveTimerState();
+    }
+
     function formatTime(s) {
       const h = String(Math.floor(s / 3600)).padStart(2, '0');
       const m = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
       const sec = String(s % 60).padStart(2, '0');
       return `${h}:${m}:${sec}`;
+    }
+
+    function saveTimerState() {
+      const state = {
+        totalSeconds: totalSeconds,
+        remaining: remaining,
+        running: interval !== null,
+        paused: interval === null && remaining > 0 && remaining < totalSeconds,
+        targetTime: interval !== null ? (Date.now() + remaining * 1000) : 0
+      };
+      localStorage.setItem('dayplanner_timer', JSON.stringify(state));
     }
 
     function updateDisplay() {
@@ -815,9 +998,26 @@
       interval = null;
     }
 
-    function startTimer() {
+    function triggerAlarmBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        for (let i = 0; i < 3; i++) {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.frequency.value = 880;
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          gain.gain.setValueAtTime(0.25, ctx.currentTime + i * 0.4);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.4 + 0.3);
+          osc.start(ctx.currentTime + i * 0.4);
+          osc.stop(ctx.currentTime + i * 0.4 + 0.3);
+        }
+      } catch (e) {}
+    }
+
+    function startTimer(isResume = false) {
       if (interval) return;
-      if (remaining <= 0) {
+      if (!isResume && remaining <= 0) {
         remaining = getInputSeconds();
         totalSeconds = remaining;
         if (remaining <= 0) return;
@@ -825,25 +1025,35 @@
       setInputsEnabled(false);
       cdStart.disabled = true;
       cdPause.disabled = false;
+      cdReset.disabled = false;
+      saveTimerState();
+
       interval = setInterval(() => {
         remaining--;
         updateDisplay();
+        saveTimerState();
         if (remaining <= 0) {
           stopTimer();
+          triggerAlarmBeep();
           cdStart.disabled = false;
           cdPause.disabled = true;
           setInputsEnabled(true);
+          saveTimerState();
         }
       }, 1000);
     }
 
-    cdStart.addEventListener('click', startTimer);
+    cdStart.addEventListener('click', () => { startTimer(false); });
+    cdHours.addEventListener('input', syncFromInputs);
+    cdMinutes.addEventListener('input', syncFromInputs);
+    cdSeconds.addEventListener('input', syncFromInputs);
 
     cdPause.addEventListener('click', () => {
       stopTimer();
       cdStart.disabled = false;
       cdPause.disabled = true;
-      cdStart.textContent = 'Resume';
+      cdStart.innerHTML = '<i class="ph-fill ph-play"></i> Resume';
+      saveTimerState();
     });
 
     cdReset.addEventListener('click', () => {
@@ -853,15 +1063,47 @@
       updateDisplay();
       cdStart.disabled = false;
       cdPause.disabled = true;
-      cdStart.textContent = 'Start';
+      cdStart.innerHTML = '<i class="ph-fill ph-play"></i> Start';
       setInputsEnabled(true);
       cdDisplay.classList.remove('warning', 'danger');
+      saveTimerState();
     });
 
-    // Init display
-    remaining = getInputSeconds();
-    totalSeconds = remaining;
-    updateDisplay();
+    function loadTimerState() {
+      const stateStr = localStorage.getItem('dayplanner_timer');
+      if (!stateStr) {
+        syncFromInputs();
+        return;
+      }
+      const state = JSON.parse(stateStr);
+      totalSeconds = state.totalSeconds;
+      setInputsFromSeconds(totalSeconds);
+      
+      if (state.running) {
+        const msLeft = state.targetTime - Date.now();
+        remaining = Math.max(0, Math.ceil(msLeft / 1000));
+        if (remaining > 0) {
+          startTimer(true);
+        } else {
+          remaining = 0;
+          updateDisplay();
+          saveTimerState();
+        }
+      } else {
+        remaining = state.remaining;
+        updateDisplay();
+        if (state.paused) {
+          cdStart.disabled = false;
+          cdPause.disabled = true;
+          cdReset.disabled = false;
+          cdStart.innerHTML = '<i class="ph-fill ph-play"></i> Resume';
+          setInputsEnabled(false);
+        }
+      }
+    }
+
+    // Init display / load state
+    loadTimerState();
   </script>
 </body>
 </html>
